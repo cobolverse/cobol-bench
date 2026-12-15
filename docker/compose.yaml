@@ -1,0 +1,14 @@
+# Somewhere to look at the telemetry: Grafana's all-in-one OpenTelemetry
+# backend (an OTel Collector, Tempo for traces, Prometheus for metrics,
+# Grafana on :3000, no login). Then:
+#
+#   OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 python3 -m cobench run
+#
+# or, from the benchmark container, add --network host to `docker run`.
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"   # Grafana
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (cobench uses this)

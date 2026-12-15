@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COBOL Bench: how fast is the program your COBOL compiler made?</title>
+<meta name="description" content="Runtime benchmarks of COBOL programs built by GnuCOBOL, gcobol (GCC), cobol2rust and ferrobol, checked for correct output and traced with OpenTelemetry.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#"><span class="cursor">&#9646;</span> COBOL&nbsp;BENCH</a>
+    <nav>
+      <a href="#race">Race</a>
+      <a href="#results">Results</a>
+      <a href="#phases">Phases</a>
+      <a href="#trace">Traces</a>
+      <a href="#correctness">Correctness</a>
+      <a href="#programs">Programs</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/iladin/cobol-bench">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <p class="eyebrow">IDENTIFICATION DIVISION. PROGRAM-ID. COBOL-BENCH.</p>
+  <h1>How fast is the program<br>your COBOL compiler made?</h1>
+  <p class="lede">The same eight COBOL programs, built by four compilers, run, checked
+    against the expected output, and timed. Every run is an OpenTelemetry trace, and
+    the COBOL programs report their own phases as spans.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section id="race" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">01</span> The race</h2>
+    <p>Pick a program. Each lane replays its measured median time, scaled so the
+      fastest correct finisher takes two seconds. A program with the wrong answer is
+      disqualified, however fast it was.</p>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <div class="seg" id="race-picker" role="tablist" aria-label="Benchmark program"></div>
+      <button class="btn" id="race-go" type="button">&#9654; Run again</button>
+    </div>
+    <div id="race-track" class="track"></div>
+  </div>
+</section>
+
+<section id="results" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">02</span> Results</h2>
+    <p>Median wall-clock time per program, and speed relative to GnuCOBOL (higher is
+      faster). Shading is the speed-up, on a log scale.</p>
+  </div>
+  <div class="card scroll-x">
+    <table class="matrix" id="matrix"></table>
+  </div>
+  <div class="card">
+    <h3>Speed relative to GnuCOBOL, every program</h3>
+    <div class="legend" id="legend-rel"></div>
+    <div id="rel-chart" class="chart"></div>
+    <p class="fine">Log scale. Hollow marks are runs with wrong output. The dashed line is GnuCOBOL.</p>
+  </div>
+</section>
+
+<section id="phases" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">03</span> Where the time goes</h2>
+    <p>Each program prints <code>OTEL SPAN-BEGIN</code> and <code>OTEL SPAN-END</code>
+      lines around its phases; the harness turns them into spans. These are their medians.</p>
+  </div>
+  <div class="card">
+    <div class="controls"><div class="seg" id="phase-picker" role="tablist" aria-label="Benchmark program"></div></div>
+    <div id="phase-chart" class="chart"></div>
+  </div>
+</section>
+
+<section id="trace" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">04</span> The trace</h2>
+    <p>This is the OpenTelemetry trace the harness exported (<code>results/otel/traces.json</code>,
+      OTLP/JSON), drawn as a waterfall. Send the same spans to Jaeger, Tempo or Grafana
+      with <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>.</p>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <label>Compiler <select id="trace-compiler"></select></label>
+      <label>Program <select id="trace-program"></select></label>
+      <span class="fine" id="trace-id"></span>
+    </div>
+    <div id="waterfall" class="waterfall"></div>
+  </div>
+</section>
+
+<section id="correctness" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">05</span> Correctness first</h2>
+    <p>A fast wrong answer is not a result. Output is compared line by line with the
+      expected output. <b>Equivalent</b> means the same values in a different
+      DISPLAY format; <b>wrong</b> means different values.</p>
+  </div>
+  <div id="verdicts" class="verdicts"></div>
+</section>
+
+<section id="programs" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">06</span> The programs</h2>
+    <p>Fixed-format COBOL in the subset all four compilers accept today. Click one to read it.</p>
+  </div>
+  <div id="program-cards" class="cards"></div>
+  <dialog id="source-dlg">
+    <div class="dlg-head"><b id="source-title"></b><button class="btn" id="source-close" type="button">Close</button></div>
+    <pre id="source-body" class="source"></pre>
+  </dialog>
+</section>
+
+<section id="method" class="wrap">
+  <div class="sec-head">
+    <h2><span class="num">07</span> Method</h2>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>Compilers</h3>
+      <table class="kv" id="compiler-table"></table>
+    </div>
+    <div class="card">
+      <h3>This run</h3>
+      <table class="kv" id="env-table"></table>
+    </div>
+  </div>
+  <div class="card prose">
+    <h3>How it is measured</h3>
+    <ul>
+      <li>Every compiler runs in one Docker image (Ubuntu 25.10: GnuCOBOL 3.2, gcobol 15, Rust),
+        so the numbers can be measured again anywhere.</li>
+      <li>Each program is built once, run once untimed, then run and timed several times.
+        Times are medians of wall-clock time; CPU time and peak memory come from <code>wait4</code>.</li>
+      <li>The runner reads each program's stdout through a pseudo-terminal, so every runtime
+        flushes each line as it is written and phase timestamps are real.</li>
+      <li>Expected output comes from GnuCOBOL and is checked independently where it matters
+        (<code>tools/check_money.py</code> recomputes MONEY with Python's <code>decimal</code>).</li>
+      <li>This measures the program a compiler produces, not the compiler. Build times are in the trace.</li>
+    </ul>
+    <h3>Run it yourself</h3>
+<pre class="cmd">git clone https://github.com/iladin/cobol-bench &amp;&amp; cd cobol-bench
+docker build -t cobol-bench-tools docker
+docker run --rm -v "$PWD":/bench -w /bench cobol-bench-tools \
+  sh -c 'python3 -m cobench fetch &amp;&amp; python3 -m cobench run'
+
+# watch the traces and metrics live in Grafana (http://localhost:3000)
+docker compose -f docker/compose.yaml up -d
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 ...</pre>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>COBOL Bench is part of the <a href="https://iladin.github.io/Awesome-COBOL/">Awesome COBOL</a>
+    family. <span id="generated"></span> <code>STOP RUN.</code></p>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

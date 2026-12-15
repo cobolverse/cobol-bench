@@ -1,0 +1,49 @@
+{
+  "_comment": "The compilers under test. {src} is the COBOL source, {exe} the program to produce, {work} a scratch directory, {root} the compiler's checkout (for compilers fetched from git). Each build step is one command; run is how to start the result.",
+  "gnucobol": {
+    "label": "GnuCOBOL",
+    "kind": "COBOL -> C -> gcc",
+    "url": "https://gnucobol.sourceforge.io/",
+    "version": ["cobc", "--version"],
+    "build": [["cobc", "-x", "-O2", "-o", "{exe}", "{src}"]],
+    "run": ["{exe}"]
+  },
+  "gcobol": {
+    "label": "gcobol (GCC)",
+    "kind": "GCC front end, native",
+    "url": "https://gcc.gnu.org/onlinedocs/gcobol/",
+    "version": ["gcobol", "--version"],
+    "build": [["gcobol", "-O2", "-o", "{exe}", "{src}"]],
+    "run": ["{exe}"]
+  },
+  "cobol2rust": {
+    "label": "cobol2rust",
+    "kind": "COBOL -> Rust -> rustc",
+    "url": "https://github.com/iladin/cobol2rust",
+    "source": {
+      "repo": "https://github.com/iladin/cobol2rust",
+      "ref": "8a45cdeb05a19f35f0d74a7e7360bac30e2a1c53"
+    },
+    "version": ["python3", "{root}/cobol2rust.py", "--version"],
+    "build": [
+      ["python3", "{root}/cobol2rust.py", "{src}", "-o", "{work}/prog.rs"],
+      ["rustc", "-C", "opt-level=3", "-C", "codegen-units=1", "-o", "{exe}", "{work}/prog.rs"]
+    ],
+    "run": ["{exe}"]
+  },
+  "ferrobol": {
+    "label": "ferrobol (VM)",
+    "kind": "bytecode VM in Rust",
+    "url": "https://github.com/iladin/ferrobol",
+    "note": "Runs on ferrobol's bytecode VM: its native back end writes Windows PE files only. Each run includes ferrobol's compile step, which takes milliseconds.",
+    "source": {
+      "repo": "https://github.com/iladin/ferrobol",
+      "ref": "03a98c36cb587850f3e9359227c04f489f50c33e",
+      "setup": [["cargo", "build", "--release", "--quiet"]],
+      "env": {"RUSTUP_TOOLCHAIN": "stable"}
+    },
+    "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
+    "build": [],
+    "run": ["{root}/target/release/ferrobol", "{src}"]
+  }
+}

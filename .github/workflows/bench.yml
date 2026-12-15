@@ -1,0 +1,72 @@
+# Build the toolchain image, run the suite, publish the site.
+#
+# The site shows the results committed in results/ (measured on one quiet
+# machine) unless this workflow is run by hand with "publish_ci_results":
+# shared CI runners are noisy, so their numbers are uploaded as an artifact
+# and checked for correctness, but not shown by default.
+name: bench
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reps:
+        description: timed runs per benchmark
+        default: "5"
+      publish_ci_results:
+        description: publish this run's numbers on the site
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 5 * * 1"   # weekly: new compiler versions in the image
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the toolchain image
+        run: docker build -t cobol-bench-tools docker
+      - name: Fetch compilers and run the suite
+        run: |
+          docker run --rm -v "$PWD":/bench -w /bench \
+            -e COBENCH_RUNNER="GitHub Actions ubuntu-latest" \
+            cobol-bench-tools sh -c \
+            'python3 -m cobench fetch && python3 -m cobench run --reps "${{ inputs.reps || 3 }}" --out ci-results'
+      - name: Check the expected outputs
+        run: |
+          python3 tools/check_money.py
+          # a compiler that used to be right and is now wrong fails the build
+          python3 tools/check_regressions.py results/latest.json ci-results/latest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-results
+          path: ci-results/
+      - name: Assemble the site
+        run: |
+          if [ "${{ inputs.publish_ci_results }}" = "true" ]; then src=ci-results; else src=results; fi
+          python3 tools/build_site.py --results "$src"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: site-build
+
+  deploy:
+    needs: bench
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
