@@ -22,7 +22,7 @@
     "url": "https://github.com/iladin/cobol2rust",
     "source": {
       "repo": "https://github.com/iladin/cobol2rust",
-      "ref": "8a45cdeb05a19f35f0d74a7e7360bac30e2a1c53"
+      "ref": "5cc4ca3e048ccdb4739f9c2fd0f5781b30ccc55f"
     },
     "version": ["python3", "{root}/cobol2rust.py", "--version"],
     "build": [
@@ -38,12 +38,29 @@
     "note": "Runs on ferrobol's bytecode VM: its native back end writes Windows PE files only. Each run includes ferrobol's compile step, which takes milliseconds.",
     "source": {
       "repo": "https://github.com/iladin/ferrobol",
-      "ref": "03a98c36cb587850f3e9359227c04f489f50c33e",
+      "ref": "ddfa03a546f2e6d39160aa4be664144cd2d99325",
       "setup": [["cargo", "build", "--release", "--quiet"]],
       "env": {"RUSTUP_TOOLCHAIN": "stable"}
     },
     "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
     "build": [],
     "run": ["{root}/target/release/ferrobol", "{src}"]
+  },
+  "ourobol": {
+    "label": "ourobol",
+    "kind": "COBOL in COBOL -> C -> cc",
+    "url": "https://github.com/iladin/ourobol",
+    "note": "A COBOL compiler written in COBOL. gcobol 16 builds stage 0, ourobol then compiles itself to a fixpoint, and the self-built compiler turns each program into C for cc -O2.",
+    "source": {
+      "repo": "https://github.com/iladin/ourobol",
+      "ref": "4647bb59d221f3e76dc2397485b5fc23b1883cae",
+      "setup": [["make", "--quiet", "GCOBOL=gcobol"]]
+    },
+    "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
+    "build": [
+      ["{root}/bin/ourobol-c", "{root}/build/ouro", "{src}", "{work}/prog.c"],
+      ["cc", "-O2", "-w", "-I", "{root}/rt", "-o", "{exe}", "{work}/prog.c"]
+    ],
+    "run": ["{exe}"]
   }
 }

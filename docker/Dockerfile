@@ -1,15 +1,17 @@
 # The benchmark toolchain: every compiler under test, pinned to one image so a
 # number measured here can be measured again anywhere.
-FROM ubuntu:25.10
+# Ubuntu 26.10: GnuCOBOL 3.2 (the newest 3.x release) and gcobol 16.2 (GCC 16.2).
+FROM ubuntu:26.10
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      gnucobol3 gcobol-15 gcc g++ make curl \
+      gnucobol3 gcobol-16 gcc g++ make curl \
       python3 git ca-certificates time \
  && rm -rf /var/lib/apt/lists/* \
- && ln -sf "$(command -v gcobol-15)" /usr/local/bin/gcobol
+ && ln -sf "$(command -v gcobol-16)" /usr/local/bin/gcobol
 
+# ourobol is bootstrapped with gcobol and needs make and cc, both above.
 # cobol2rust emits Rust; ferrobol is written in Rust. One pinned rustc for both.
 ARG RUST_VERSION=1.97.0
 # INSTALL_RUST=0 skips this, for a host that mounts its own toolchain at /opt.

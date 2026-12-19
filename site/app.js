@@ -23,7 +23,7 @@ const s = (tag, attrs = {}, ...kids) => {
 };
 
 const OK = new Set(["exact", "equivalent"]);
-const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
 const PHASE_SHADES = ["#84b9f3", "#338ced", "#1b64be", "#0f4a96"]; // sequential blue, ordinal
 const REF = "gnucobol";
 

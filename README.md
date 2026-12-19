@@ -5,7 +5,7 @@
 **How fast is the program your COBOL compiler made?**
 🌐 **[iladin.github.io/cobol-bench](https://iladin.github.io/cobol-bench/)**: the race, the results, the traces.
 
-Eight COBOL programs, built by four compilers, run, checked against the expected
+Eight COBOL programs, built by five compilers, run, checked against the expected
 output and timed. This measures the *programs the compilers produce*, not the
 compilers. Every run is an OpenTelemetry trace, and the COBOL programs report
 their own phases as spans.
@@ -13,9 +13,10 @@ their own phases as spans.
 | Compiler | What it is | Built with |
 |---|---|---|
 | [GnuCOBOL](https://gnucobol.sourceforge.io/) 3.2 | COBOL → C → gcc, the reference | `cobc -x -O2` |
-| [gcobol](https://gcc.gnu.org/onlinedocs/gcobol/) 15.2 | GCC's COBOL front end | `gcobol -O2` |
+| [gcobol](https://gcc.gnu.org/onlinedocs/gcobol/) 16.2 | GCC's COBOL front end | `gcobol -O2` |
 | [cobol2rust](https://github.com/iladin/cobol2rust) 0.3.0 | COBOL → Rust → rustc | `rustc -C opt-level=3` |
 | [ferrobol](https://github.com/iladin/ferrobol) | COBOL compiler in Rust, bytecode VM | `ferrobol prog.cbl` |
+| [ourobol](https://github.com/iladin/ourobol) | COBOL compiler written in COBOL, self-hosting; COBOL → C → cc | `cc -O2` |
 
 ferrobol runs on its bytecode VM here: its native back end (Cranelift) writes
 Windows PE executables only, and the suite runs on Linux.
@@ -23,31 +24,36 @@ Windows PE executables only, and the suite runs on Linux.
 ## Results
 
 5 timed runs after 1 warm-up, median wall time, in the Docker image below on a
-4-core Xeon @ 2.30 GHz (`results/latest.json`):
+4-core Xeon @ 2.10 GHz (`results/latest.json`, measured 2026-12-19):
 
-| program | GnuCOBOL | gcobol | cobol2rust | ferrobol |
-|---|---:|---:|---:|---:|
-| ARITH | 1.297 s | 3.178 s | 0.084 s | 0.742 s |
-| MATRIX | 0.468 s | 1.118 s | 0.019 s | 0.278 s ≈ |
-| MONEY | 0.335 s | 0.844 s | 0.636 s | 0.160 s ✗ |
-| PACKED | 0.707 s | 2.005 s | 0.084 s | 0.892 s |
-| SIEVE | 0.567 s | 1.371 s | 0.064 s | 1.127 s |
-| SORT | 0.375 s | 0.827 s | 0.036 s | 0.464 s |
-| STRINGS | 0.603 s | 0.898 s | 0.683 s ✗ | 1.017 s ≈ |
-| TXN | 2.745 s | 6.686 s | 0.738 s | 1.931 s ≈ |
-| **geomean vs GnuCOBOL** | 1.0× | 0.43× | 6.7× (7 correct) | 0.97× (7 correct) |
+| program | GnuCOBOL | gcobol | cobol2rust | ferrobol | ourobol |
+|---|---:|---:|---:|---:|---:|
+| ARITH | 1.192 s | 6.759 s | 0.125 s | 0.984 s | 1.446 s |
+| MATRIX | 0.538 s | 1.975 s | 0.025 s | 0.318 s | 0.449 s |
+| MONEY | 0.377 s | 1.144 s | 0.720 s | 0.147 s ✗ | 0.491 s |
+| PACKED | 0.738 s | 1.810 s | 0.124 s | 0.904 s | 0.824 s |
+| SIEVE | 0.647 s | 3.669 s | 0.051 s | 1.287 s | 0.793 s |
+| SORT | 0.319 s | 2.826 s | 0.066 s | 0.760 s | 0.904 s |
+| STRINGS | 0.521 s | 2.371 s | 0.657 s | 1.256 s | no build |
+| TXN | 2.530 s | 13.449 s | 0.869 s | 3.000 s | 3.385 s |
+| **geomean vs GnuCOBOL** | 1.0× | 0.22× | 4.2× | 0.74× (7 correct) | 0.76× (7 built) |
 
-✗ = wrong output (not a result, see below); ≈ = same values, different DISPLAY format.
+✗ = wrong output (not a result, see below); "no build" = the compiler rejected the program.
 
 What stands out:
 
-* **cobol2rust is 8–25× faster than GnuCOBOL** wherever its arithmetic is
+* **cobol2rust is 5–22× faster than GnuCOBOL** wherever its arithmetic is
   native integers (ARITH, MATRIX, PACKED, SIEVE, SORT), and slower where it does
-  decimal fractions or strings (MONEY, STRINGS).
-* **gcobol's programs are 1.5–2.8× slower than GnuCOBOL's** at `-O2`
-  (2.3× on the geomean), on every program.
-* **ferrobol's VM is roughly level with GnuCOBOL's native code**, and wins
-  on ARITH, MATRIX and TXN.
+  decimal fractions or strings (MONEY, STRINGS). All eight are now correct.
+* **gcobol 16.2's programs are 2.5–9× slower than GnuCOBOL's** at `-O2`
+  (4.5× on the geomean). That is a regression from gcobol 15.2, which was
+  2.3× slower: built side by side in the same image, gcobol 16.2's ARITH,
+  TXN and SORT take 2–3× as long as gcobol 15.2's.
+* **ourobol, a compiler written in COBOL, lands next to GnuCOBOL**: faster
+  on MATRIX, 1.1–1.35× slower on five more, and 2.8× slower on SORT. It has no
+  `STRING` yet.
+* **ferrobol's VM is within 2.4× of GnuCOBOL's native code**, and wins on
+  ARITH and MATRIX. MONEY's cents are still wrong.
 
 ## The programs
 
@@ -67,7 +73,7 @@ All fixed-format COBOL, in the subset every compiler under test accepts today
 
 ## Telemetry from COBOL
 
-COBOL has no OpenTelemetry SDK, and two of the four compilers have no `CALL`
+COBOL has no OpenTelemetry SDK, and two of the five compilers have no `CALL`
 to C, so the programs speak a three-word line protocol that every compiler
 can produce with `DISPLAY`:
 
@@ -115,15 +121,15 @@ docker run --rm --network host -v "$PWD":/bench -w /bench \
 ## Running it
 
 ```sh
-docker build -t cobol-bench-tools docker        # Ubuntu 25.10: GnuCOBOL 3.2, gcobol 15, Rust
+docker build -t cobol-bench-tools docker        # Ubuntu 26.10: GnuCOBOL 3.2, gcobol 16.2, Rust
 docker run --rm -v "$PWD":/bench -w /bench cobol-bench-tools \
   sh -c 'python3 -m cobench fetch && python3 -m cobench run'
 python3 -m cobench report                         # the table again
 python3 tools/build_site.py && python3 -m http.server -d site-build
 ```
 
-* `fetch` clones cobol2rust and ferrobol at the commits pinned in
-  `compilers.json` and builds ferrobol. `COBENCH_SRC_FERROBOL=/path` (and
+* `fetch` clones cobol2rust, ferrobol and ourobol at the commits pinned in
+  `compilers.json`, builds ferrobol, and bootstraps ourobol with gcobol. `COBENCH_SRC_FERROBOL=/path` (and
   `_COBOL2RUST`) use a local checkout instead.
 * `run --reps N --warmup N --programs a,b --compilers x,y`.
 * `expect` rewrites `programs/*.expected` from GnuCOBOL. Review the diff before
@@ -156,8 +162,10 @@ Minimal reproductions are in `findings/`.
 | ferrobol | An intermediate quotient is cut to 2 decimals: `COMPUTE D = A / 3 + 0.005` gives 0.66, not 0.67 (MONEY's wrong cents) | `findings/ferrobol-intermediate-scale.cbl` |
 | ferrobol, cobol2rust | Stacked `WHEN 1 WHEN 2 <statements>` runs the statements only for the last value | `findings/stacked-when.cbl` |
 | ferrobol, cobol2rust | `COMPUTE X ROUNDED = ...` (the standard place) is a syntax error; both accept `ROUNDED` after the expression, which GnuCOBOL and gcobol reject | `findings/compute-rounded.cbl` |
-| cobol2rust | `STRING` of a numeric DISPLAY item drops its leading zeros (`021208` → `21208`) | `findings/string-numeric.cbl` |
-| ferrobol | DISPLAY of a positive signed field omits the `+`, and DISPLAY trims trailing spaces | (formatting only: "equivalent") |
+| cobol2rust | `STRING` of a numeric DISPLAY item drops its leading zeros (`021208` → `21208`). Fixed: STRINGS is exact since cobol2rust `5cc4ca3` | `findings/string-numeric.cbl` |
+| ferrobol | DISPLAY of a positive signed field omits the `+`, and DISPLAY trims trailing spaces. Fixed: every ferrobol output is exact since `ddfa03a` except MONEY | (formatting only: "equivalent") |
+| ourobol | No `STRING` statement yet, so STRINGS does not build (`unsupported statement (at STRING)`) | `programs/strings.cbl` |
+| gcobol 16.2 | Programs run 2–3× slower than the same programs built by gcobol 15.2 at `-O2` | any program, e.g. `programs/arith.cbl` |
 
 ### Portability
 

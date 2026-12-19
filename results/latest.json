@@ -1,13 +1,13 @@
 {
  "suite": "cobench",
- "generated": "2026-12-15T04:36:42Z",
+ "generated": "2026-12-19T21:49:34Z",
  "reps": 5,
  "warmup": 1,
  "host": {
-  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "cores": 4,
-  "os": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.42",
-  "kernel": "6.18.44-fc-v1782",
+  "os": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.44",
+  "kernel": "6.18.44-fc-v3140",
   "machine": "x86_64",
   "runner": "local docker"
  },
@@ -29,7 +29,7 @@
    "url": "https://gcc.gnu.org/onlinedocs/gcobol/",
    "note": "",
    "ref": null,
-   "version": "gcobol (Ubuntu 15.2.0-4ubuntu4) 15.2.0",
+   "version": "gcobol (Ubuntu 16.2.0-3ubuntu1) 16.2.0",
    "available": true
   },
   "cobol2rust": {
@@ -38,7 +38,7 @@
    "kind": "COBOL -> Rust -> rustc",
    "url": "https://github.com/iladin/cobol2rust",
    "note": "",
-   "ref": "8a45cdeb05a19f35f0d74a7e7360bac30e2a1c53",
+   "ref": "5cc4ca3e048ccdb4739f9c2fd0f5781b30ccc55f",
    "version": "cobol2rust 0.3.0",
    "available": true
   },
@@ -48,8 +48,18 @@
    "kind": "bytecode VM in Rust",
    "url": "https://github.com/iladin/ferrobol",
    "note": "Runs on ferrobol's bytecode VM: its native back end writes Windows PE files only. Each run includes ferrobol's compile step, which takes milliseconds.",
-   "ref": "03a98c36cb587850f3e9359227c04f489f50c33e",
-   "version": "03a98c3",
+   "ref": "ddfa03a546f2e6d39160aa4be664144cd2d99325",
+   "version": "ddfa03a",
+   "available": true
+  },
+  "ourobol": {
+   "name": "ourobol",
+   "label": "ourobol",
+   "kind": "COBOL in COBOL -> C -> cc",
+   "url": "https://github.com/iladin/ourobol",
+   "note": "A COBOL compiler written in COBOL. gcobol 16 builds stage 0, ourobol then compiles itself to a fixpoint, and the self-built compiler turns each program into C for cc -O2.",
+   "ref": "4647bb59d221f3e76dc2397485b5fc23b1883cae",
+   "version": "4647bb5",
    "available": true
   }
  },
@@ -141,27 +151,27 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.16067110699987097
+    "seconds": 0.0962441080000076
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.210458907,
-    "median": 1.29685323,
-    "mean": 1.3250230092000002,
-    "stdev": 0.11417675510802935,
-    "max": 1.489271312
+    "min": 1.17547843,
+    "median": 1.191771306,
+    "mean": 1.2100515196,
+    "stdev": 0.05214100515737887,
+    "max": 1.302264416
    },
    "cpu": {
-    "min": 1.209105,
-    "median": 1.2874379999999999,
-    "mean": 1.322465,
-    "stdev": 0.11491948946545137,
-    "max": 1.4886059999999999
+    "min": 1.169044,
+    "median": 1.183473,
+    "mean": 1.201228,
+    "stdev": 0.05196557892008904,
+    "max": 1.293247
    },
-   "maxrss_kb": 21588,
+   "maxrss_kb": 25228,
    "phases": {
-    "arith.loop": 1.294022794
+    "arith.loop": 1.189058869
    }
   },
   {
@@ -169,29 +179,29 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.14312328000005436
+    "seconds": 0.14177682199999708
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.457879268,
-    "median": 0.468387576,
-    "mean": 0.489239866,
-    "stdev": 0.05178806570504253,
-    "max": 0.580462912
+    "min": 0.433259548,
+    "median": 0.537642517,
+    "mean": 0.5204595386,
+    "stdev": 0.049079390928826246,
+    "max": 0.549911634
    },
    "cpu": {
-    "min": 0.455818,
-    "median": 0.462142,
-    "mean": 0.48558579999999996,
-    "stdev": 0.05293924726703243,
-    "max": 0.579546
+    "min": 0.431745,
+    "median": 0.535411,
+    "mean": 0.5171446,
+    "stdev": 0.04794518604927922,
+    "max": 0.545352
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "matrix.fill": 0.007748651,
-    "matrix.multiply": 0.454616647,
-    "matrix.reduce": 0.003046026
+    "matrix.fill": 0.008540888,
+    "matrix.multiply": 0.522939536,
+    "matrix.reduce": 0.003500508
    }
   },
   {
@@ -199,27 +209,27 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.11053607999997439
+    "seconds": 0.11492513199999621
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.316287936,
-    "median": 0.33529093,
-    "mean": 0.34255785520000004,
-    "stdev": 0.02322278943720349,
-    "max": 0.377700977
+    "min": 0.31497108,
+    "median": 0.376912977,
+    "mean": 0.3635583276,
+    "stdev": 0.027417502531010194,
+    "max": 0.379037581
    },
    "cpu": {
-    "min": 0.315311,
-    "median": 0.332153,
-    "mean": 0.3367676,
-    "stdev": 0.021578967139323408,
-    "max": 0.37283299999999997
+    "min": 0.313045,
+    "median": 0.371978,
+    "mean": 0.36158419999999997,
+    "stdev": 0.027356638722620855,
+    "max": 0.37790599999999996
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "money.accrue": 0.332806289
+    "money.accrue": 0.374303864
    }
   },
   {
@@ -227,27 +237,27 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.12744273999987854
+    "seconds": 0.129722055000002
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.692287141,
-    "median": 0.707469267,
-    "mean": 0.72157464,
-    "stdev": 0.037392565821892314,
-    "max": 0.786350667
+    "min": 0.668886252,
+    "median": 0.737632971,
+    "mean": 0.7499376665999999,
+    "stdev": 0.06675007614565842,
+    "max": 0.825507694
    },
    "cpu": {
-    "min": 0.689968,
-    "median": 0.7042069999999999,
-    "mean": 0.7163472,
-    "stdev": 0.03752467888869935,
-    "max": 0.7817609999999999
+    "min": 0.667036,
+    "median": 0.733115,
+    "mean": 0.7448821999999999,
+    "stdev": 0.0653193576415139,
+    "max": 0.819263
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "packed.loop": 0.704954336
+    "packed.loop": 0.735490816
    }
   },
   {
@@ -255,29 +265,29 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.12275018900004397
+    "seconds": 0.1256318050000118
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.559985153,
-    "median": 0.566536003,
-    "mean": 0.6246966263999999,
-    "stdev": 0.08312976327799183,
-    "max": 0.720443356
+    "min": 0.558955842,
+    "median": 0.647294265,
+    "mean": 0.619790947,
+    "stdev": 0.045800763378855094,
+    "max": 0.657461866
    },
    "cpu": {
-    "min": 0.552302,
-    "median": 0.5642429999999999,
-    "mean": 0.6218766,
-    "stdev": 0.08519580589618245,
-    "max": 0.7196699999999999
+    "min": 0.5470619999999999,
+    "median": 0.644187,
+    "mean": 0.6138579999999999,
+    "stdev": 0.047895303772917036,
+    "max": 0.652134
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "sieve.init": 0.13009221,
-    "sieve.mark": 0.297775399,
-    "sieve.count": 0.1343953
+    "sieve.init": 0.153291454,
+    "sieve.mark": 0.332623317,
+    "sieve.count": 0.158318545
    }
   },
   {
@@ -285,29 +295,29 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.15688599500003875
+    "seconds": 0.12953504999995857
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.300962507,
-    "median": 0.374806518,
-    "mean": 0.3602572362,
-    "stdev": 0.05113310544495296,
-    "max": 0.419693025
+    "min": 0.276716212,
+    "median": 0.318826954,
+    "mean": 0.3141603192,
+    "stdev": 0.03547452401546482,
+    "max": 0.349454862
    },
    "cpu": {
-    "min": 0.299379,
-    "median": 0.374419,
-    "mean": 0.3595958,
-    "stdev": 0.05154780110441182,
-    "max": 0.41929
+    "min": 0.275713,
+    "median": 0.314513,
+    "mean": 0.31191779999999997,
+    "stdev": 0.035320819380359796,
+    "max": 0.346936
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "sort.fill": 0.001786009,
-    "sort.insertion": 0.37016725,
-    "sort.verify": 0.000688066
+    "sort.fill": 0.002023338,
+    "sort.insertion": 0.313814158,
+    "sort.verify": 0.000625696
    }
   },
   {
@@ -315,27 +325,27 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.14185140600011437
+    "seconds": 0.10501884699999664
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.451144643,
-    "median": 0.603290706,
-    "mean": 0.5570876268,
-    "stdev": 0.09649152608427032,
-    "max": 0.65087467
+    "min": 0.497275088,
+    "median": 0.520609111,
+    "mean": 0.514153855,
+    "stdev": 0.010693509261911613,
+    "max": 0.52213412
    },
    "cpu": {
-    "min": 0.441059,
-    "median": 0.602912,
-    "mean": 0.553152,
-    "stdev": 0.1013425504982976,
-    "max": 0.6505299999999999
+    "min": 0.491965,
+    "median": 0.517469,
+    "mean": 0.5113304,
+    "stdev": 0.011764884946313751,
+    "max": 0.520111
    },
-   "maxrss_kb": 21776,
+   "maxrss_kb": 25376,
    "phases": {
-    "strings.loop": 0.600839738
+    "strings.loop": 0.518355837
    }
   },
   {
@@ -343,28 +353,28 @@
    "compiler": "gnucobol",
    "build": {
     "ok": true,
-    "seconds": 0.1676687710000806
+    "seconds": 0.17103448599999638
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 2.656292209,
-    "median": 2.745066799,
-    "mean": 2.841802714,
-    "stdev": 0.1998315313394977,
-    "max": 3.126990782
+    "min": 2.415693434,
+    "median": 2.529920197,
+    "mean": 2.6413670816,
+    "stdev": 0.2640118147443526,
+    "max": 3.070817734
    },
    "cpu": {
-    "min": 2.629988,
-    "median": 2.71905,
-    "mean": 2.8163562,
-    "stdev": 0.20386472872765407,
-    "max": 3.1056
+    "min": 2.410254,
+    "median": 2.523628,
+    "mean": 2.6365602,
+    "stdev": 0.2634184197084554,
+    "max": 3.065203
    },
-   "maxrss_kb": 21904,
+   "maxrss_kb": 25376,
    "phases": {
-    "txn.open": 7.1566e-05,
-    "txn.post": 2.742169303,
+    "txn.open": 5.3664e-05,
+    "txn.post": 2.527070427,
     "txn.close": 0.0
    }
   },
@@ -373,27 +383,27 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.1776044319999528
+    "seconds": 0.1278912250000417
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 3.145738482,
-    "median": 3.177535554,
-    "mean": 3.283316797,
-    "stdev": 0.2047041498577627,
-    "max": 3.636224237
+    "min": 6.309005832,
+    "median": 6.758984671,
+    "mean": 6.6841125438,
+    "stdev": 0.3109124043986561,
+    "max": 7.003939325
    },
    "cpu": {
-    "min": 3.141686,
-    "median": 3.152412,
-    "mean": 3.2649128,
-    "stdev": 0.2067720743940051,
-    "max": 3.623668
+    "min": 6.292565,
+    "median": 6.713641,
+    "mean": 6.657956,
+    "stdev": 0.30738168784672265,
+    "max": 6.977086
    },
-   "maxrss_kb": 21904,
+   "maxrss_kb": 25376,
    "phases": {
-    "arith.loop": 3.175552468
+    "arith.loop": 6.756573054
    }
   },
   {
@@ -401,29 +411,29 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.42583720099992206
+    "seconds": 0.33215308899997353
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.081200114,
-    "median": 1.118205583,
-    "mean": 1.1861610802,
-    "stdev": 0.1410140256693021,
-    "max": 1.429435694
+    "min": 1.900329366,
+    "median": 1.97479537,
+    "mean": 1.9900172764000001,
+    "stdev": 0.08417760122661916,
+    "max": 2.095270049
    },
    "cpu": {
-    "min": 1.077294,
-    "median": 1.107989,
-    "mean": 1.1755514,
-    "stdev": 0.14000090145352637,
-    "max": 1.418404
+    "min": 1.8879769999999998,
+    "median": 1.96794,
+    "mean": 1.9833436,
+    "stdev": 0.08808195841544411,
+    "max": 2.092201
    },
-   "maxrss_kb": 21904,
+   "maxrss_kb": 25376,
    "phases": {
-    "matrix.fill": 0.021746887,
-    "matrix.multiply": 1.083631231,
-    "matrix.reduce": 0.010317882
+    "matrix.fill": 0.044271066,
+    "matrix.multiply": 1.914103397,
+    "matrix.reduce": 0.012861599
    }
   },
   {
@@ -431,27 +441,27 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.20437218699998994
+    "seconds": 0.17021650700002056
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.814026884,
-    "median": 0.843916794,
-    "mean": 0.8952376080000001,
-    "stdev": 0.130618241546316,
-    "max": 1.127333
+    "min": 1.073958031,
+    "median": 1.143575535,
+    "mean": 1.1651625526,
+    "stdev": 0.07628249290105196,
+    "max": 1.263236403
    },
    "cpu": {
-    "min": 0.810477,
-    "median": 0.8393219999999999,
-    "mean": 0.8894985999999999,
-    "stdev": 0.13038213464006496,
-    "max": 1.1216210000000002
+    "min": 1.0732300000000001,
+    "median": 1.139973,
+    "mean": 1.1611832,
+    "stdev": 0.07457005874478032,
+    "max": 1.2601149999999999
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25376,
    "phases": {
-    "money.accrue": 0.841527194
+    "money.accrue": 1.141073903
    }
   },
   {
@@ -459,27 +469,27 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.12478490200010128
+    "seconds": 0.1110616050000317
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.894341207,
-    "median": 2.005131027,
-    "mean": 2.0768703634000003,
-    "stdev": 0.1727681280128625,
-    "max": 2.304841639
+    "min": 1.41396134,
+    "median": 1.810303936,
+    "mean": 1.7209730112,
+    "stdev": 0.1808359007560033,
+    "max": 1.846691684
    },
    "cpu": {
-    "min": 1.892704,
-    "median": 1.995024,
-    "mean": 2.0647323999999996,
-    "stdev": 0.16968834331444219,
-    "max": 2.291648
+    "min": 1.411098,
+    "median": 1.801088,
+    "mean": 1.709393,
+    "stdev": 0.17688821964732418,
+    "max": 1.835283
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25376,
    "phases": {
-    "packed.loop": 2.002747812
+    "packed.loop": 1.806013794
    }
   },
   {
@@ -487,29 +497,29 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.23361391299999923
+    "seconds": 0.19627625499992973
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.342859086,
-    "median": 1.370991112,
-    "mean": 1.3722487993999999,
-    "stdev": 0.024929617283366422,
-    "max": 1.40389721
+    "min": 3.383558588,
+    "median": 3.669112224,
+    "mean": 3.7240109267999997,
+    "stdev": 0.2711716572147493,
+    "max": 4.078720039
    },
    "cpu": {
-    "min": 1.341158,
-    "median": 1.364686,
-    "mean": 1.3660134000000002,
-    "stdev": 0.022237261697430313,
-    "max": 1.395512
+    "min": 3.371301,
+    "median": 3.655338,
+    "mean": 3.7133882,
+    "stdev": 0.27187442395010225,
+    "max": 4.067206
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25376,
    "phases": {
-    "sieve.init": 0.291762054,
-    "sieve.mark": 0.733447065,
-    "sieve.count": 0.326067461
+    "sieve.init": 0.841370943,
+    "sieve.mark": 1.98502633,
+    "sieve.count": 0.897912917
    }
   },
   {
@@ -517,29 +527,29 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.2631326440000521
+    "seconds": 0.23829794400000992
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.809126649,
-    "median": 0.827374212,
-    "mean": 0.8437348688,
-    "stdev": 0.05107866750535959,
-    "max": 0.934003632
+    "min": 2.653592402,
+    "median": 2.826070088,
+    "mean": 2.7795920898,
+    "stdev": 0.11167322269605727,
+    "max": 2.89246869
    },
    "cpu": {
-    "min": 0.8055399999999999,
-    "median": 0.8190069999999999,
-    "mean": 0.8403409999999999,
-    "stdev": 0.0526039313407278,
-    "max": 0.933563
+    "min": 2.6403779999999997,
+    "median": 2.812214,
+    "mean": 2.7659073999999997,
+    "stdev": 0.11036855990860799,
+    "max": 2.8752729999999995
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25376,
    "phases": {
-    "sort.fill": 0.004737379,
-    "sort.insertion": 0.817915143,
-    "sort.verify": 0.002311461
+    "sort.fill": 0.01165147,
+    "sort.insertion": 2.806009427,
+    "sort.verify": 0.00553579
    }
   },
   {
@@ -547,27 +557,27 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.21700574399983452
+    "seconds": 0.21305502200004867
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.895896489,
-    "median": 0.898324329,
-    "mean": 0.9360619297999999,
-    "stdev": 0.08017275582105168,
-    "max": 1.079099076
+    "min": 2.23242185,
+    "median": 2.371167919,
+    "mean": 2.3772841722,
+    "stdev": 0.10171327829699227,
+    "max": 2.482959025
    },
    "cpu": {
-    "min": 0.8931899999999999,
-    "median": 0.895944,
-    "mean": 0.9333928,
-    "stdev": 0.08123817520537994,
-    "max": 1.078559
+    "min": 2.224942,
+    "median": 2.356581,
+    "mean": 2.3664300000000003,
+    "stdev": 0.10138057038456627,
+    "max": 2.475806
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25376,
    "phases": {
-    "strings.loop": 0.896073571
+    "strings.loop": 2.36895773
    }
   },
   {
@@ -575,29 +585,29 @@
    "compiler": "gcobol",
    "build": {
     "ok": true,
-    "seconds": 0.4914180359999136
+    "seconds": 0.4649822879999874
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 6.619222391,
-    "median": 6.686201904,
-    "mean": 6.8186413228,
-    "stdev": 0.2399010860884172,
-    "max": 7.181679383
+    "min": 13.303324715,
+    "median": 13.448556308,
+    "mean": 13.536082590800001,
+    "stdev": 0.23471921728738168,
+    "max": 13.846549883
    },
    "cpu": {
-    "min": 6.5670720000000005,
-    "median": 6.641919,
-    "mean": 6.7830872,
-    "stdev": 0.25658751903531846,
-    "max": 7.176638
+    "min": 13.26558,
+    "median": 13.385393,
+    "mean": 13.4847668,
+    "stdev": 0.2304347544983183,
+    "max": 13.807244
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25632,
    "phases": {
-    "txn.open": 0.000205277,
-    "txn.post": 6.683745092,
-    "txn.close": 0.000182415
+    "txn.open": 0.000327773,
+    "txn.post": 13.445273693,
+    "txn.close": 0.000366609
    }
   },
   {
@@ -605,27 +615,27 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.4220184840000911
+    "seconds": 0.32468057500000214
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.079768344,
-    "median": 0.083993579,
-    "mean": 0.0830473378,
-    "stdev": 0.003046737924951402,
-    "max": 0.08710343
+    "min": 0.114013266,
+    "median": 0.125209803,
+    "mean": 0.12377145460000001,
+    "stdev": 0.005763959073638822,
+    "max": 0.129423744
    },
    "cpu": {
-    "min": 0.079454,
-    "median": 0.081534,
-    "mean": 0.0821774,
-    "stdev": 0.002899908584766079,
-    "max": 0.086466
+    "min": 0.113511,
+    "median": 0.123862,
+    "mean": 0.122194,
+    "stdev": 0.004897023687914934,
+    "max": 0.125435
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25632,
    "phases": {
-    "arith.loop": 0.081715224
+    "arith.loop": 0.123545617
    }
   },
   {
@@ -633,29 +643,29 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.2885401040000488
+    "seconds": 0.34925589599993145
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.01772448,
-    "median": 0.018568865,
-    "mean": 0.0200187796,
-    "stdev": 0.0026097642316574884,
-    "max": 0.022901079
+    "min": 0.024409244,
+    "median": 0.024829917,
+    "mean": 0.0248052962,
+    "stdev": 0.0003884076278868623,
+    "max": 0.025406685
    },
    "cpu": {
-    "min": 0.017419,
-    "median": 0.017977,
-    "mean": 0.0196722,
-    "stdev": 0.002699725856452836,
-    "max": 0.022663
+    "min": 0.024166,
+    "median": 0.024534999999999998,
+    "mean": 0.024459599999999998,
+    "stdev": 0.0002756543125002754,
+    "max": 0.024763999999999998
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25632,
    "phases": {
-    "matrix.fill": 0.000586594,
-    "matrix.multiply": 0.016147318,
-    "matrix.reduce": 7.5006e-05
+    "matrix.fill": 0.001020046,
+    "matrix.multiply": 0.022148793,
+    "matrix.reduce": 0.00010864
    }
   },
   {
@@ -663,27 +673,27 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.3369155940001747
+    "seconds": 0.3903047939999169
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.627872508,
-    "median": 0.63632451,
-    "mean": 0.642405828,
-    "stdev": 0.01703918578390965,
-    "max": 0.667709622
+    "min": 0.640263978,
+    "median": 0.719505388,
+    "mean": 0.7050585732,
+    "stdev": 0.036361041010187514,
+    "max": 0.726567436
    },
    "cpu": {
-    "min": 0.625795,
-    "median": 0.6338619999999999,
-    "mean": 0.640689,
-    "stdev": 0.01739231331652004,
-    "max": 0.666049
+    "min": 0.637424,
+    "median": 0.71612,
+    "mean": 0.7017722,
+    "stdev": 0.03612225514416287,
+    "max": 0.722593
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25632,
    "phases": {
-    "money.accrue": 0.634486325
+    "money.accrue": 0.718009984
    }
   },
   {
@@ -691,27 +701,27 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.21408337299999403
+    "seconds": 0.2958897319999778
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.08337504,
-    "median": 0.084098186,
-    "mean": 0.08500286580000001,
-    "stdev": 0.002200790278159686,
-    "max": 0.088845156
+    "min": 0.096078621,
+    "median": 0.123511995,
+    "mean": 0.118500126,
+    "stdev": 0.0125578736595744,
+    "max": 0.124925698
    },
    "cpu": {
-    "min": 0.08301499999999999,
-    "median": 0.083767,
-    "mean": 0.0844754,
-    "stdev": 0.002278010381890303,
-    "max": 0.088474
+    "min": 0.095721,
+    "median": 0.122669,
+    "mean": 0.11755199999999999,
+    "stdev": 0.01222370850028746,
+    "max": 0.123902
    },
-   "maxrss_kb": 22032,
+   "maxrss_kb": 25632,
    "phases": {
-    "packed.loop": 0.08249067
+    "packed.loop": 0.122080633
    }
   },
   {
@@ -719,29 +729,29 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.26278267199995753
+    "seconds": 0.31047431299998607
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.042917861,
-    "median": 0.063888106,
-    "mean": 0.0570831894,
-    "stdev": 0.011901113322915834,
-    "max": 0.068989174
+    "min": 0.049326727,
+    "median": 0.050663616,
+    "mean": 0.0510905638,
+    "stdev": 0.001496901655744526,
+    "max": 0.052865565
    },
    "cpu": {
-    "min": 0.04256599999999999,
-    "median": 0.06348899999999999,
-    "mean": 0.0567216,
-    "stdev": 0.012013718608324401,
-    "max": 0.068795
+    "min": 0.049093,
+    "median": 0.049810999999999994,
+    "mean": 0.0499156,
+    "stdev": 0.0009285282978994235,
+    "max": 0.051459
    },
-   "maxrss_kb": 22160,
+   "maxrss_kb": 25632,
    "phases": {
-    "sieve.init": 0.017185544,
-    "sieve.mark": 0.028068644,
-    "sieve.count": 0.010806122
+    "sieve.init": 0.013546275,
+    "sieve.mark": 0.022875305,
+    "sieve.count": 0.011807546
    }
   },
   {
@@ -749,28 +759,28 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.2474348129999271
+    "seconds": 0.306865485000003
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.0348847,
-    "median": 0.036234552,
-    "mean": 0.0367886092,
-    "stdev": 0.0020838567625887103,
-    "max": 0.040333161
+    "min": 0.052975823,
+    "median": 0.06626837,
+    "mean": 0.0635602958,
+    "stdev": 0.005923604332904815,
+    "max": 0.066531777
    },
    "cpu": {
-    "min": 0.034616,
-    "median": 0.035789,
-    "mean": 0.0364062,
-    "stdev": 0.0021378032416478347,
-    "max": 0.040118999999999995
+    "min": 0.052648999999999994,
+    "median": 0.06587699999999999,
+    "mean": 0.0632422,
+    "stdev": 0.0059280382252478786,
+    "max": 0.066263
    },
-   "maxrss_kb": 22160,
+   "maxrss_kb": 25760,
    "phases": {
-    "sort.fill": 7.2903e-05,
-    "sort.insertion": 0.034218937,
+    "sort.fill": 0.000140882,
+    "sort.insertion": 0.064531268,
     "sort.verify": 0.0
    }
   },
@@ -779,39 +789,27 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.4495723249999628
+    "seconds": 0.6117859389999012
    },
-   "verdict": "wrong",
-   "diff": [
-    {
-     "line": 1,
-     "got": "LAST ACCT21208;WEST;2535;END",
-     "want": "LAST ACCT021208;WEST;2535;END"
-    },
-    {
-     "line": 4,
-     "got": "ZEROS 000000202571",
-     "want": "ZEROS 000000573108"
-    }
-   ],
+   "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.675661499,
-    "median": 0.682966138,
-    "mean": 0.6857411543999999,
-    "stdev": 0.011153905541266697,
-    "max": 0.70136666
+    "min": 0.63699203,
+    "median": 0.657492206,
+    "mean": 0.7090163672,
+    "stdev": 0.08961994445297923,
+    "max": 0.8223013
    },
    "cpu": {
-    "min": 0.6669789999999999,
-    "median": 0.682159,
-    "mean": 0.6823455999999999,
-    "stdev": 0.013023910311423406,
-    "max": 0.700592
+    "min": 0.6352829999999999,
+    "median": 0.65566,
+    "mean": 0.7049106,
+    "stdev": 0.08667170546550931,
+    "max": 0.8131889999999999
    },
-   "maxrss_kb": 22160,
+   "maxrss_kb": 25760,
    "phases": {
-    "strings.loop": 0.68086435
+    "strings.loop": 0.655859067
    }
   },
   {
@@ -819,29 +817,29 @@
    "compiler": "cobol2rust",
    "build": {
     "ok": true,
-    "seconds": 0.330514864999941
+    "seconds": 0.4787064840000994
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.714870226,
-    "median": 0.737532309,
-    "mean": 0.7320844582,
-    "stdev": 0.012368390834704677,
-    "max": 0.74437571
+    "min": 0.754740655,
+    "median": 0.869461143,
+    "mean": 0.8464909113999999,
+    "stdev": 0.06655056291064455,
+    "max": 0.909150097
    },
    "cpu": {
-    "min": 0.713201,
-    "median": 0.730231,
-    "mean": 0.7275117999999999,
-    "stdev": 0.00970226618888597,
-    "max": 0.738651
+    "min": 0.750011,
+    "median": 0.8644379999999999,
+    "mean": 0.8391221999999999,
+    "stdev": 0.06580222529443817,
+    "max": 0.897733
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "txn.open": 0.000315821,
-    "txn.post": 0.735301956,
-    "txn.close": 3.6832e-05
+    "txn.open": 0.000335274,
+    "txn.post": 0.867561828,
+    "txn.close": 0.00012266
    }
   },
   {
@@ -849,27 +847,27 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.2370001059025526e-06
+    "seconds": 1.032999989547534e-06
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.700553387,
-    "median": 0.741941851,
-    "mean": 0.8095810158000001,
-    "stdev": 0.18753685204034415,
-    "max": 1.141649812
+    "min": 0.914691333,
+    "median": 0.984034358,
+    "mean": 0.9773244594000001,
+    "stdev": 0.03623263767498906,
+    "max": 1.004818688
    },
    "cpu": {
-    "min": 0.687223,
-    "median": 0.720352,
-    "mean": 0.8020424,
-    "stdev": 0.19154353112882722,
-    "max": 1.141078
+    "min": 0.908057,
+    "median": 0.9768459999999999,
+    "mean": 0.9697368,
+    "stdev": 0.03556613564473935,
+    "max": 0.99676
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "arith.loop": 0.740059452
+    "arith.loop": 0.982264959
    }
   },
   {
@@ -877,46 +875,29 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.2689999948634068e-06
+    "seconds": 1.3520000265998533e-06
    },
-   "verdict": "equivalent",
-   "diff": [
-    {
-     "line": 1,
-     "got": "TRACE 000000004357194",
-     "want": "TRACE +000000004357194"
-    },
-    {
-     "line": 2,
-     "got": "TOTAL 000001927699170",
-     "want": "TOTAL +000001927699170"
-    },
-    {
-     "line": 3,
-     "got": "C(1,1) 000006886824",
-     "want": "C(1,1) +000006886824"
-    }
-   ],
+   "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.24898835,
-    "median": 0.277776848,
-    "mean": 0.309310201,
-    "stdev": 0.07617412408120916,
-    "max": 0.430651679
+    "min": 0.302210215,
+    "median": 0.318192895,
+    "mean": 0.31576547699999996,
+    "stdev": 0.008116095296032414,
+    "max": 0.323178175
    },
    "cpu": {
-    "min": 0.24858799999999998,
-    "median": 0.277338,
-    "mean": 0.308944,
-    "stdev": 0.07615351039840514,
-    "max": 0.43024599999999996
+    "min": 0.301423,
+    "median": 0.31533,
+    "mean": 0.3131904,
+    "stdev": 0.007093247866809663,
+    "max": 0.31867399999999996
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "matrix.fill": 0.004778053,
-    "matrix.multiply": 0.26370679,
-    "matrix.reduce": 0.002262878
+    "matrix.fill": 0.006356752,
+    "matrix.multiply": 0.300511157,
+    "matrix.reduce": 0.001866336
    }
   },
   {
@@ -924,7 +905,7 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.5850000636419281e-06
+    "seconds": 3.53770000174336e-05
    },
    "verdict": "wrong",
    "diff": [
@@ -946,22 +927,22 @@
    ],
    "runs": 5,
    "wall": {
-    "min": 0.110090446,
-    "median": 0.160367518,
-    "mean": 0.1464957262,
-    "stdev": 0.03284646154474267,
-    "max": 0.175009465
+    "min": 0.142482468,
+    "median": 0.146564776,
+    "mean": 0.1454909318,
+    "stdev": 0.00245455348594417,
+    "max": 0.148359109
    },
    "cpu": {
-    "min": 0.109475,
-    "median": 0.16014,
-    "mean": 0.145889,
-    "stdev": 0.03331728913792357,
-    "max": 0.17480099999999998
+    "min": 0.141706,
+    "median": 0.14439100000000002,
+    "mean": 0.14387,
+    "stdev": 0.001630979920170693,
+    "max": 0.14573
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "money.accrue": 0.158152177
+    "money.accrue": 0.144025839
    }
   },
   {
@@ -969,27 +950,27 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 2.0780000795639353e-06
+    "seconds": 1.8840000848285854e-06
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.683738889,
-    "median": 0.892129781,
-    "mean": 0.8314969734,
-    "stdev": 0.12341089828178402,
-    "max": 0.962254489
+    "min": 0.813519473,
+    "median": 0.904423594,
+    "mean": 0.9120730704,
+    "stdev": 0.07995752699911218,
+    "max": 1.020367526
    },
    "cpu": {
-    "min": 0.683492,
-    "median": 0.8918189999999999,
-    "mean": 0.8309054,
-    "stdev": 0.12318023645780192,
-    "max": 0.9614379999999999
+    "min": 0.809137,
+    "median": 0.9018459999999999,
+    "mean": 0.9073464,
+    "stdev": 0.07888027838629881,
+    "max": 1.013512
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "packed.loop": 0.889840225
+    "packed.loop": 0.902756522
    }
   },
   {
@@ -997,29 +978,29 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.354000005449052e-06
+    "seconds": 9.48999968386488e-07
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.080875085,
-    "median": 1.126953716,
-    "mean": 1.132280913,
-    "stdev": 0.06286297061404511,
-    "max": 1.236855438
+    "min": 1.246619047,
+    "median": 1.286987019,
+    "mean": 1.3089539432000001,
+    "stdev": 0.05829115626989116,
+    "max": 1.397098841
    },
    "cpu": {
-    "min": 1.080192,
-    "median": 1.1164969999999999,
-    "mean": 1.1291508000000001,
-    "stdev": 0.06281047191909958,
-    "max": 1.235248
+    "min": 1.235118,
+    "median": 1.27741,
+    "mean": 1.3009906,
+    "stdev": 0.06013222161453878,
+    "max": 1.389985
    },
-   "maxrss_kb": 347044,
+   "maxrss_kb": 347876,
    "phases": {
-    "sieve.init": 0.121442883,
-    "sieve.mark": 0.58518733,
-    "sieve.count": 0.124076138
+    "sieve.init": 0.178875303,
+    "sieve.mark": 0.689269412,
+    "sieve.count": 0.139654257
    }
   },
   {
@@ -1027,29 +1008,29 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.5540001641056733e-06
+    "seconds": 2.765999965959054e-06
    },
    "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 0.449353598,
-    "median": 0.463835322,
-    "mean": 0.4691657468,
-    "stdev": 0.018751024935765283,
-    "max": 0.490601378
+    "min": 0.718646382,
+    "median": 0.760132044,
+    "mean": 0.7615464154,
+    "stdev": 0.027756695046931856,
+    "max": 0.789955942
    },
    "cpu": {
-    "min": 0.442855,
-    "median": 0.463037,
-    "mean": 0.46417159999999996,
-    "stdev": 0.01679952527007831,
-    "max": 0.485938
+    "min": 0.7133079999999999,
+    "median": 0.759521,
+    "mean": 0.756572,
+    "stdev": 0.02745549293857244,
+    "max": 0.782284
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "sort.fill": 0.001242704,
-    "sort.insertion": 0.459539878,
-    "sort.verify": 0.000273715
+    "sort.fill": 0.002293958,
+    "sort.insertion": 0.754456356,
+    "sort.verify": 0.000741185
    }
   },
   {
@@ -1057,27 +1038,27 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.3199999102653237e-06
+    "seconds": 1.9069999552812078e-06
    },
-   "verdict": "equivalent",
+   "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.003828864,
-    "median": 1.016603553,
-    "mean": 1.0181332248000001,
-    "stdev": 0.01041265024155902,
-    "max": 1.030685464
+    "min": 1.108182814,
+    "median": 1.256372706,
+    "mean": 1.2375808846,
+    "stdev": 0.0776313845279815,
+    "max": 1.313787711
    },
    "cpu": {
-    "min": 1.002694,
-    "median": 1.01474,
-    "mean": 1.0155538,
-    "stdev": 0.008643649587992326,
-    "max": 1.023616
+    "min": 1.105955,
+    "median": 1.243299,
+    "mean": 1.2281358,
+    "stdev": 0.07369110928531336,
+    "max": 1.300258
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "strings.loop": 1.014434657
+    "strings.loop": 1.253438146
    }
   },
   {
@@ -1085,40 +1066,248 @@
    "compiler": "ferrobol",
    "build": {
     "ok": true,
-    "seconds": 1.314999963142327e-06
+    "seconds": 2.012000095419353e-06
    },
-   "verdict": "equivalent",
-   "diff": [
-    {
-     "line": 6,
-     "got": "TOTAL 0000004183122.99",
-     "want": "TOTAL +0000004183122.99"
-    }
-   ],
+   "verdict": "exact",
    "runs": 5,
    "wall": {
-    "min": 1.889469021,
-    "median": 1.931261916,
-    "mean": 1.93815202,
-    "stdev": 0.036963309610905236,
-    "max": 1.981248153
+    "min": 2.653443158,
+    "median": 2.999517178,
+    "mean": 2.9109655348,
+    "stdev": 0.21147215707024314,
+    "max": 3.137907335
    },
    "cpu": {
-    "min": 1.888761,
-    "median": 1.930524,
-    "mean": 1.9341686,
-    "stdev": 0.032853447038324615,
-    "max": 1.9668649999999999
+    "min": 2.6372440000000004,
+    "median": 2.969061,
+    "mean": 2.8890208,
+    "stdev": 0.20925813792586398,
+    "max": 3.128853
    },
-   "maxrss_kb": 22288,
+   "maxrss_kb": 25760,
    "phases": {
-    "txn.open": 5.3149e-05,
-    "txn.post": 1.929146218,
+    "txn.open": 7.605e-05,
+    "txn.post": 2.996167918,
+    "txn.close": 0.0
+   }
+  },
+  {
+   "program": "arith",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.2207324299999982
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 1.308290869,
+    "median": 1.446489647,
+    "mean": 1.4194828822,
+    "stdev": 0.09885470526044164,
+    "max": 1.553258677
+   },
+   "cpu": {
+    "min": 1.298747,
+    "median": 1.434785,
+    "mean": 1.4108588000000002,
+    "stdev": 0.09891573221788334,
+    "max": 1.547651
+   },
+   "maxrss_kb": 25760,
+   "phases": {
+    "arith.loop": 1.445138371
+   }
+  },
+  {
+   "program": "matrix",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.3134568059999765
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 0.390184497,
+    "median": 0.448889341,
+    "mean": 0.4410053206000001,
+    "stdev": 0.043890767640558714,
+    "max": 0.497722266
+   },
+   "cpu": {
+    "min": 0.38801399999999997,
+    "median": 0.447899,
+    "mean": 0.43774939999999996,
+    "stdev": 0.04397451824977733,
+    "max": 0.49313999999999997
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "matrix.fill": 0.006206826,
+    "matrix.multiply": 0.438458994,
+    "matrix.reduce": 0.003442141
+   }
+  },
+  {
+   "program": "money",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.4024811570000111
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 0.486374864,
+    "median": 0.491021962,
+    "mean": 0.49413886619999997,
+    "stdev": 0.008069104918321489,
+    "max": 0.5048864
+   },
+   "cpu": {
+    "min": 0.484315,
+    "median": 0.487566,
+    "mean": 0.49018059999999997,
+    "stdev": 0.0052894898903391415,
+    "max": 0.495863
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "money.accrue": 0.489802806
+   }
+  },
+  {
+   "program": "packed",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.17442772999993394
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 0.781927112,
+    "median": 0.824459677,
+    "mean": 0.8149953836,
+    "stdev": 0.02138575433315139,
+    "max": 0.836367061
+   },
+   "cpu": {
+    "min": 0.7652979999999999,
+    "median": 0.822986,
+    "mean": 0.8087031999999998,
+    "stdev": 0.028544497975967278,
+    "max": 0.8356389999999999
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "packed.loop": 0.823273028
+   }
+  },
+  {
+   "program": "sieve",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.19874842899992018
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 0.624261108,
+    "median": 0.793170428,
+    "mean": 0.7323992730000001,
+    "stdev": 0.09620517634323483,
+    "max": 0.809513889
+   },
+   "cpu": {
+    "min": 0.623054,
+    "median": 0.789654,
+    "mean": 0.7284887999999999,
+    "stdev": 0.09543712298262141,
+    "max": 0.802566
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "sieve.init": 0.154639734,
+    "sieve.mark": 0.426233434,
+    "sieve.count": 0.206341501
+   }
+  },
+  {
+   "program": "sort",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.29425576999994973
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 0.833202165,
+    "median": 0.904382346,
+    "mean": 0.9003064104,
+    "stdev": 0.04966721874267868,
+    "max": 0.952725741
+   },
+   "cpu": {
+    "min": 0.827963,
+    "median": 0.9015559999999999,
+    "mean": 0.8930051999999999,
+    "stdev": 0.04693610745151325,
+    "max": 0.938974
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "sort.fill": 0.002536875,
+    "sort.insertion": 0.899447644,
+    "sort.verify": 0.00118143
+   }
+  },
+  {
+   "program": "strings",
+   "compiler": "ourobol",
+   "build": {
+    "ok": false,
+    "seconds": 0.027223851000030663,
+    "step": "/bench/.cache/ourobol/bin/ourobol-c /bench/.cache/ourobol/build/ouro /bench/build/ourobol/strings/strings.cbl /bench/build/ourobol/strings/prog.c",
+    "error": "ourobol: line 54: unsupported statement (at STRING)"
+   },
+   "verdict": "build-failed"
+  },
+  {
+   "program": "txn",
+   "compiler": "ourobol",
+   "build": {
+    "ok": true,
+    "seconds": 0.4153095650000296
+   },
+   "verdict": "exact",
+   "runs": 5,
+   "wall": {
+    "min": 3.230482226,
+    "median": 3.385075548,
+    "mean": 3.344975123,
+    "stdev": 0.09398551264609607,
+    "max": 3.44168609
+   },
+   "cpu": {
+    "min": 3.214062,
+    "median": 3.352897,
+    "mean": 3.3286743999999997,
+    "stdev": 0.09810065808290988,
+    "max": 3.43939
+   },
+   "maxrss_kb": 25888,
+   "phases": {
+    "txn.open": 2.9479e-05,
+    "txn.post": 3.383846182,
     "txn.close": 0.0
    }
   }
  ],
  "otel": {
-  "trace_id": "019a6cae829111481c7983380639740a"
+  "trace_id": "ecd0c34c7e125b04e59bfbebb65899fa"
  }
 }
