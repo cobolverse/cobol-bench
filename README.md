@@ -28,32 +28,32 @@ Windows PE executables only, and the suite runs on Linux.
 
 | program | GnuCOBOL | gcobol | cobol2rust | ferrobol | ourobol |
 |---|---:|---:|---:|---:|---:|
-| ARITH | 1.192 s | 6.759 s | 0.125 s | 0.984 s | 1.446 s |
-| MATRIX | 0.538 s | 1.975 s | 0.025 s | 0.318 s | 0.449 s |
-| MONEY | 0.377 s | 1.144 s | 0.720 s | 0.147 s ✗ | 0.491 s |
-| PACKED | 0.738 s | 1.810 s | 0.124 s | 0.904 s | 0.824 s |
-| SIEVE | 0.647 s | 3.669 s | 0.051 s | 1.287 s | 0.793 s |
-| SORT | 0.319 s | 2.826 s | 0.066 s | 0.760 s | 0.904 s |
-| STRINGS | 0.521 s | 2.371 s | 0.657 s | 1.256 s | no build |
-| TXN | 2.530 s | 13.449 s | 0.869 s | 3.000 s | 3.385 s |
-| **geomean vs GnuCOBOL** | 1.0× | 0.22× | 4.2× | 0.74× (7 correct) | 0.76× (7 built) |
+| ARITH | 1.238 s | 7.241 s | 0.123 s | 1.024 s | 1.498 s |
+| MATRIX | 0.470 s | 1.926 s | 0.025 s | 0.312 s | 0.482 s |
+| MONEY | 0.410 s | 1.259 s | 0.739 s | 0.143 s ✗ | 1.046 s |
+| PACKED | 0.790 s | 1.774 s | 0.123 s | 1.047 s | 0.696 s |
+| SIEVE | 0.769 s | 3.742 s | 0.045 s | 1.299 s | 0.805 s |
+| SORT | 0.367 s | 2.647 s | 0.070 s | 0.779 s | 0.903 s |
+| STRINGS | 0.659 s | 2.450 s | 0.695 s | 1.170 s | 0.565 s |
+| TXN | 3.589 s | 13.609 s | 0.869 s | 2.560 s | 3.178 s |
+| **geomean vs GnuCOBOL** | 1.0× | 0.24× | 4.7× | 0.84× (7 correct) | 0.81× |
 
-✗ = wrong output (not a result, see below); "no build" = the compiler rejected the program.
+✗ = wrong output (not a result, see below).
 
 What stands out:
 
-* **cobol2rust is 5–22× faster than GnuCOBOL** wherever its arithmetic is
+* **cobol2rust is 5–20× faster than GnuCOBOL** wherever its arithmetic is
   native integers (ARITH, MATRIX, PACKED, SIEVE, SORT), and slower where it does
-  decimal fractions or strings (MONEY, STRINGS). All eight are now correct.
-* **gcobol 16.2's programs are 2.5–9× slower than GnuCOBOL's** at `-O2`
-  (4.5× on the geomean). That is a regression from gcobol 15.2, which was
+  decimal fractions (MONEY). All eight are now correct.
+* **gcobol 16.2's programs are 2.2–7× slower than GnuCOBOL's** at `-O2`
+  (4.2× on the geomean). That is a regression from gcobol 15.2, which was
   2.3× slower: built side by side in the same image, gcobol 16.2's ARITH,
   TXN and SORT take 2–3× as long as gcobol 15.2's.
-* **ourobol, a compiler written in COBOL, lands next to GnuCOBOL**: faster
-  on MATRIX, 1.1–1.35× slower on five more, and 2.8× slower on SORT. It has no
-  `STRING` yet.
-* **ferrobol's VM is within 2.4× of GnuCOBOL's native code**, and wins on
-  ARITH and MATRIX. MONEY's cents are still wrong.
+* **ourobol, a compiler written in COBOL, is correct on all eight and lands
+  next to GnuCOBOL**: faster on PACKED, STRINGS and TXN, within 1.25× on
+  ARITH, MATRIX and SIEVE, and 2.5× slower on MONEY and SORT.
+* **ferrobol's VM is within 2.2× of GnuCOBOL's native code**, and wins on
+  ARITH, MATRIX and TXN. MONEY's cents are still wrong.
 
 ## The programs
 
@@ -164,7 +164,6 @@ Minimal reproductions are in `findings/`.
 | ferrobol, cobol2rust | `COMPUTE X ROUNDED = ...` (the standard place) is a syntax error; both accept `ROUNDED` after the expression, which GnuCOBOL and gcobol reject | `findings/compute-rounded.cbl` |
 | cobol2rust | `STRING` of a numeric DISPLAY item drops its leading zeros (`021208` → `21208`). Fixed: STRINGS is exact since cobol2rust `5cc4ca3` | `findings/string-numeric.cbl` |
 | ferrobol | DISPLAY of a positive signed field omits the `+`, and DISPLAY trims trailing spaces. Fixed: every ferrobol output is exact since `ddfa03a` except MONEY | (formatting only: "equivalent") |
-| ourobol | No `STRING` statement yet, so STRINGS does not build (`unsupported statement (at STRING)`) | `programs/strings.cbl` |
 | gcobol 16.2 | Programs run 2–3× slower than the same programs built by gcobol 15.2 at `-O2` | any program, e.g. `programs/arith.cbl` |
 
 ### Portability

@@ -53,7 +53,7 @@
     "note": "A COBOL compiler written in COBOL. gcobol 16 builds stage 0, ourobol then compiles itself to a fixpoint, and the self-built compiler turns each program into C for cc -O2.",
     "source": {
       "repo": "https://github.com/iladin/ourobol",
-      "ref": "4647bb59d221f3e76dc2397485b5fc23b1883cae",
+      "ref": "7f2c243fa8738b536dd249af262b250e714b89dc",
       "setup": [["make", "--quiet", "GCOBOL=gcobol"]]
     },
     "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
