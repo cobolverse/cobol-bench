@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COBOL Bench: how fast is the program your COBOL compiler made?</title>
-<meta name="claude:search" content="A benchmark results site for COBOL compilers. It races GnuCOBOL, gcobol, cobol2rust and ferrobol on eight COBOL programs, with a results matrix, a speed-up dot plot, phase breakdowns, an OpenTelemetry trace waterfall and correctness diffs. Dark terminal styling with a monospace headline.">
-<meta name="description" content="Runtime benchmarks of COBOL programs built by GnuCOBOL, gcobol (GCC), cobol2rust and ferrobol, checked for correct output and traced with OpenTelemetry.">
+<meta name="claude:search" content="A benchmark results site for COBOL compilers. It races GnuCOBOL, gcobol, cobol2rust, ferrobol and ourobol on eight COBOL programs, with a results matrix, a speed-up dot plot, phase breakdowns, an OpenTelemetry trace waterfall and correctness diffs. Dark terminal styling with a monospace headline.">
+<meta name="description" content="Runtime benchmarks of COBOL programs built by GnuCOBOL, gcobol (GCC), cobol2rust, ferrobol and ourobol, checked for correct output and traced with OpenTelemetry.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,7 +29,7 @@
 <section class="hero wrap">
   <p class="eyebrow">IDENTIFICATION DIVISION. PROGRAM-ID. COBOL-BENCH.</p>
   <h1>How fast is the program<br>your COBOL compiler made?</h1>
-  <p class="lede">The same eight COBOL programs, built by four compilers, run, checked
+  <p class="lede">The same eight COBOL programs, built by five compilers, run, checked
     against the expected output, and timed. Every run is an OpenTelemetry trace, and
     the COBOL programs report their own phases as spans.</p>
   <div class="tiles" id="tiles"></div>
@@ -110,7 +110,7 @@
 <section id="programs" class="wrap">
   <div class="sec-head">
     <h2><span class="num">06</span> The programs</h2>
-    <p>Fixed-format COBOL in the subset all four compilers accept today. Click one to read it.</p>
+    <p>Fixed-format COBOL in the subset all five compilers accept today. Click one to read it.</p>
   </div>
   <div id="program-cards" class="cards"></div>
   <dialog id="source-dlg">
@@ -136,7 +136,7 @@
   <div class="card prose">
     <h3>How it is measured</h3>
     <ul>
-      <li>Every compiler runs in one Docker image (Ubuntu 25.10: GnuCOBOL 3.2, gcobol 15, Rust),
+      <li>Every compiler runs in one Docker image (Ubuntu 26.10: GnuCOBOL 3.2, gcobol 16.2, Rust),
         so the numbers can be measured again anywhere.</li>
       <li>Each program is built once, run once untimed, then run and timed several times.
         Times are medians of wall-clock time; CPU time and peak memory come from <code>wait4</code>.</li>
