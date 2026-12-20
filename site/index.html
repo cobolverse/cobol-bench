@@ -20,7 +20,7 @@
       <a href="#correctness">Correctness</a>
       <a href="#programs">Programs</a>
       <a href="#method">Method</a>
-      <a href="https://github.com/iladin/cobol-bench">GitHub</a>
+      <a href="https://github.com/cobolverse/cobol-bench">GitHub</a>
     </nav>
   </div>
 </header>
@@ -147,7 +147,7 @@
       <li>This measures the program a compiler produces, not the compiler. Build times are in the trace.</li>
     </ul>
     <h3>Run it yourself</h3>
-<pre class="cmd">git clone https://github.com/iladin/cobol-bench &amp;&amp; cd cobol-bench
+<pre class="cmd">git clone https://github.com/cobolverse/cobol-bench &amp;&amp; cd cobol-bench
 docker build -t cobol-bench-tools docker
 docker run --rm -v "$PWD":/bench -w /bench cobol-bench-tools \
   sh -c 'python3 -m cobench fetch &amp;&amp; python3 -m cobench run'
