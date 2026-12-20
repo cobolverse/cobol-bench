@@ -1,9 +1,9 @@
 # COBOL Bench
 
-[![bench](https://github.com/iladin/cobol-bench/actions/workflows/bench.yml/badge.svg)](https://github.com/iladin/cobol-bench/actions/workflows/bench.yml)
+[![bench](https://github.com/cobolverse/cobol-bench/actions/workflows/bench.yml/badge.svg)](https://github.com/cobolverse/cobol-bench/actions/workflows/bench.yml)
 
 **How fast is the program your COBOL compiler made?**
-🌐 **[iladin.github.io/cobol-bench](https://iladin.github.io/cobol-bench/)**: the race, the results, the traces.
+🌐 **[cobolverse.github.io/cobol-bench](https://cobolverse.github.io/cobol-bench/)**: the race, the results, the traces.
 
 Eight COBOL programs, built by five compilers, run, checked against the expected
 output and timed. This measures the *programs the compilers produce*, not the
@@ -14,9 +14,9 @@ their own phases as spans.
 |---|---|---|
 | [GnuCOBOL](https://gnucobol.sourceforge.io/) 3.2 | COBOL → C → gcc, the reference | `cobc -x -O2` |
 | [gcobol](https://gcc.gnu.org/onlinedocs/gcobol/) 16.2 | GCC's COBOL front end | `gcobol -O2` |
-| [cobol2rust](https://github.com/iladin/cobol2rust) 0.3.0 | COBOL → Rust → rustc | `rustc -C opt-level=3` |
-| [ferrobol](https://github.com/iladin/ferrobol) | COBOL compiler in Rust, bytecode VM | `ferrobol prog.cbl` |
-| [ourobol](https://github.com/iladin/ourobol) | COBOL compiler written in COBOL, self-hosting; COBOL → C → cc | `cc -O2` |
+| [cobol2rust](https://github.com/cobolverse/cobol2rust) 0.3.0 | COBOL → Rust → rustc | `rustc -C opt-level=3` |
+| [ferrobol](https://github.com/cobolverse/ferrobol) | COBOL compiler in Rust, bytecode VM | `ferrobol prog.cbl` |
+| [ourobol](https://github.com/cobolverse/ourobol) | COBOL compiler written in COBOL, self-hosting; COBOL → C → cc | `cc -O2` |
 
 ferrobol runs on its bytecode VM here: its native back end (Cranelift) writes
 Windows PE executables only, and the suite runs on Linux.
