@@ -52,7 +52,9 @@ def load_compilers(path=ROOT / "compilers.json"):
 
 
 def compiler_root(name, spec):
-    """Where a fetched compiler lives. COBENCH_SRC_<NAME> overrides it."""
+    """Where a fetched compiler lives. COBENCH_SRC_<NAME> overrides it.
+    A second back end of the same compiler "shares" the first one's checkout."""
+    name = spec.get("shares", name)
     override = os.environ.get(f"COBENCH_SRC_{name.upper()}")
     if override:
         return Path(override).resolve()
@@ -351,7 +353,8 @@ def run_suite(args):
             src = work / prog["path"].name
             shutil.copy(prog["path"], src)
             exe = work / "prog"
-            kw = dict(src=src, exe=exe, work=work, root=root)
+            kw = dict(src=src, exe=exe, work=work, root=root,
+                      program=pname)
             build = {"ok": True, "seconds": 0.0}
             with bspan.child("cobench.build", **pattrs) as sp:
                 t0 = time.perf_counter()
@@ -498,7 +501,8 @@ def write_expected(args):
         work.mkdir(parents=True)
         src = work / prog["path"].name
         shutil.copy(prog["path"], src)
-        kw = dict(src=src, exe=work / "prog", work=work, root=root)
+        kw = dict(src=src, exe=work / "prog", work=work, root=root,
+                  program=pname)
         for step in spec.get("build", []):
             subprocess.run(expand(step, **kw), cwd=work, check=True,
                            capture_output=True)

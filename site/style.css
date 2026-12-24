@@ -8,12 +8,13 @@
   --text-primary: #efefef;
   --text-secondary: #9c9c9c;
   --phosphor: #4cff8a;
-  /* categorical slots 1-5, dark steps, validated on #191919 */
+  /* categorical slots 1-6, dark steps, validated on #191919 */
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
   --series-4: #d28e05;
   --series-5: #a86fe0;
+  --series-6: #d55181;
   /* status */
   --good: #0aac23;
   --warning: #fbb315;

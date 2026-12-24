@@ -29,7 +29,7 @@
 <section class="hero wrap">
   <p class="eyebrow">IDENTIFICATION DIVISION. PROGRAM-ID. COBOL-BENCH.</p>
   <h1>How fast is the program<br>your COBOL compiler made?</h1>
-  <p class="lede">The same eight COBOL programs, built by five compilers, run, checked
+  <p class="lede">The same eight COBOL programs, built by five compilers (one of them twice, with two back ends), run, checked
     against the expected output, and timed. Every run is an OpenTelemetry trace, and
     the COBOL programs report their own phases as spans.</p>
   <div class="tiles" id="tiles"></div>
@@ -39,7 +39,7 @@
   <div class="sec-head">
     <h2><span class="num">01</span> The race</h2>
     <p>Pick a program. Each lane replays its measured median time, scaled so the
-      fastest correct finisher takes two seconds. A program with the wrong answer is
+      fastest correct finisher takes two seconds, or less when the slowest would need more than nine. A program with the wrong answer is
       disqualified, however fast it was.</p>
   </div>
   <div class="card">
