@@ -1,5 +1,5 @@
 {
-  "_comment": "The compilers under test. {src} is the COBOL source, {exe} the program to produce, {work} a scratch directory, {root} the compiler's checkout (for compilers fetched from git). Each build step is one command; run is how to start the result.",
+  "_comment": "The compilers under test. {src} is the COBOL source, {exe} the program to produce, {work} a scratch directory, {program} the program's name, {root} the compiler's checkout (for compilers fetched from git; \"shares\" names the compiler whose checkout to use). Each build step is one command; run is how to start the result.",
   "gnucobol": {
     "label": "GnuCOBOL",
     "kind": "COBOL -> C -> gcc",
@@ -22,7 +22,7 @@
     "url": "https://github.com/cobolverse/cobol2rust",
     "source": {
       "repo": "https://github.com/cobolverse/cobol2rust",
-      "ref": "5cc4ca3e048ccdb4739f9c2fd0f5781b30ccc55f"
+      "ref": "113cc22ded6286d6ef1cd85faf25cd80e232287d"
     },
     "version": ["python3", "{root}/cobol2rust.py", "--version"],
     "build": [
@@ -35,10 +35,10 @@
     "label": "ferrobol (VM)",
     "kind": "bytecode VM in Rust",
     "url": "https://github.com/cobolverse/ferrobol",
-    "note": "Runs on ferrobol's bytecode VM: its native back end writes Windows PE files only. Each run includes ferrobol's compile step, which takes milliseconds.",
+    "note": "Runs on ferrobol's bytecode VM. Each run includes ferrobol's compile step, which takes milliseconds.",
     "source": {
       "repo": "https://github.com/cobolverse/ferrobol",
-      "ref": "ddfa03a546f2e6d39160aa4be664144cd2d99325",
+      "ref": "6282f7b097afebd291dcfed8ac7e332d7a90085b",
       "setup": [["cargo", "build", "--release", "--quiet"]],
       "env": {"RUSTUP_TOOLCHAIN": "stable"}
     },
@@ -53,13 +53,26 @@
     "note": "A COBOL compiler written in COBOL. gcobol 16 builds stage 0, ourobol then compiles itself to a fixpoint, and the self-built compiler turns each program into C for cc -O2.",
     "source": {
       "repo": "https://github.com/cobolverse/ourobol",
-      "ref": "7f2c243fa8738b536dd249af262b250e714b89dc",
+      "ref": "ecb68f67c8be356e94ec7c07ad0232dfdab0d074",
       "setup": [["make", "--quiet", "GCOBOL=gcobol"]]
     },
     "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
     "build": [
       ["{root}/bin/ourobol-c", "{root}/build/ouro", "{src}", "{work}/prog.c"],
       ["cc", "-O2", "-w", "-I", "{root}/rt", "-o", "{exe}", "{work}/prog.c"]
+    ],
+    "run": ["{exe}"]
+  },
+  "ferrobol-native": {
+    "label": "ferrobol (native)",
+    "kind": "Cranelift, native",
+    "url": "https://github.com/cobolverse/ferrobol",
+    "note": "The same ferrobol, compiling to an ELF program with its Cranelift back end, linked by cc.",
+    "shares": "ferrobol",
+    "version": ["git", "-C", "{root}", "describe", "--always", "--tags"],
+    "build": [
+      ["{root}/target/release/ferrobol", "{src}", "--native", "--no-run"],
+      ["mv", "{work}/{program}.exe", "{exe}"]
     ],
     "run": ["{exe}"]
   }
