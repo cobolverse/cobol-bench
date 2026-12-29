@@ -5,7 +5,7 @@
 **How fast is the program your COBOL compiler made?**
 🌐 **[cobolverse.github.io/cobol-bench](https://cobolverse.github.io/cobol-bench/)**: the race, the results, the traces.
 
-Eight COBOL programs, built by five compilers, run, checked against the expected
+Eight COBOL programs, built by six compilers, run, checked against the expected
 output and timed. This measures the *programs the compilers produce*, not the
 compilers. Every run is an OpenTelemetry trace, and the COBOL programs report
 their own phases as spans.
@@ -17,31 +17,37 @@ their own phases as spans.
 | [cobol2rust](https://github.com/cobolverse/cobol2rust) 0.3.0 | COBOL → Rust → rustc | `rustc -C opt-level=3` |
 | [ferrobol](https://github.com/cobolverse/ferrobol) | COBOL compiler in Rust: bytecode VM, and native code with Cranelift | `ferrobol prog.cbl`, `ferrobol prog.cbl --native` |
 | [ourobol](https://github.com/cobolverse/ourobol) | COBOL compiler written in COBOL, self-hosting; COBOL → C → cc | `cc -O2` |
+| [cobasm](https://github.com/cobolverse/cobasm) | COBOL → x86-64 assembly, static, no C library | `cobasm.py prog.cbl` |
 
 ferrobol is measured twice, once with each of its back ends.
 
 ## Results
 
 5 timed runs after 1 warm-up, median wall time, in the Docker image below on a
-4-core Xeon @ 2.30 GHz (`results/latest.json`, measured 2026-12-24):
+4-core Xeon @ 2.30 GHz (`results/latest.json`, measured 2026-12-29):
 
-| program | GnuCOBOL | gcobol | cobol2rust | ferrobol VM | ourobol | ferrobol native |
-|---|---:|---:|---:|---:|---:|---:|
-| ARITH | 1.099 s | 6.810 s | 0.104 s | 0.964 s | 0.046 s | 0.071 s |
-| MATRIX | 0.458 s | 1.790 s | 0.021 s | 0.394 s | 0.007 s | 0.011 s |
-| MONEY | 0.314 s | 1.076 s | 0.058 s | 0.139 s ✗ | 0.093 s | 0.013 s ✗ |
-| PACKED | 0.705 s | 1.598 s | 0.104 s | 0.971 s | 0.039 s | 0.067 s |
-| SIEVE | 0.540 s | 3.598 s | 0.039 s | 1.856 s | 0.008 s | 0.037 s |
-| SORT | 0.303 s | 2.476 s | 0.057 s | 0.624 s | 0.003 s | 0.031 s |
-| STRINGS | 0.433 s | 2.368 s | 0.405 s | 1.274 s | 0.082 s | 0.260 s |
-| TXN | 2.822 s | 12.486 s | 0.309 s | 2.498 s | 0.160 s | 0.242 s |
-| **geomean vs GnuCOBOL** | 1.0× | 0.21× | 7.1× | 0.66× (7 correct) | 22× | 11× (7 correct) |
+| program | GnuCOBOL | gcobol | cobol2rust | ferrobol VM | ourobol | ferrobol native | cobasm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ARITH | 1.065 s | 6.128 s | 0.080 s | 0.964 s | 0.039 s | 0.067 s | 0.023 s |
+| MATRIX | 0.441 s | 1.753 s | 0.020 s | 0.393 s | 0.006 s | 0.011 s | 0.004 s |
+| MONEY | 0.310 s | 1.059 s | 0.058 s | 0.136 s ✗ | 0.091 s | 0.012 s ✗ | 0.002 s |
+| PACKED | 0.670 s | 1.525 s | 0.081 s | 0.964 s | 0.038 s | 0.064 s | 0.023 s |
+| SIEVE | 0.526 s | 3.407 s | 0.040 s | 1.905 s | 0.008 s | 0.035 s | 0.008 s |
+| SORT | 0.286 s | 2.410 s | 0.057 s | 0.602 s | 0.003 s | 0.030 s | 0.003 s |
+| STRINGS | 0.415 s | 2.074 s | 0.361 s | 1.228 s | 0.077 s | 0.253 s | 0.032 s |
+| TXN | 2.529 s | 12.500 s | 0.306 s | 2.580 s | 0.154 s | 0.232 s | 0.062 s |
+| **geomean vs GnuCOBOL** | 1.0× | 0.21× | 7.3× | 0.63× (7 correct) | 22× | 11× (7 correct) | 54× |
 
 ✗ = wrong output (not a result, see below).
 
 What stands out:
 
-* **ourobol, a compiler written in COBOL, makes the fastest programs here**: 22×
+* **cobasm's programs are the fastest here**: 54× GnuCOBOL's speed on the
+  geomean, correct on all eight, and first on every program but SIEVE, where it
+  is level with ourobol. It also keeps numbers as machine integers until
+  something looks at their digits, and it starts no runtime: its programs are
+  static binaries without a C library, and it writes the assembly itself.
+* **ourobol, a compiler written in COBOL, is second**: 22×
   GnuCOBOL's speed on the geomean, and correct on all eight. On 2026-12-19 it
   was at 0.81×. It now keeps numbers whose digits nothing looks at as C
   integers ([ourobol#20](https://github.com/cobolverse/ourobol/pull/20)).
@@ -51,13 +57,13 @@ What stands out:
 * **cobol2rust is 5–22× faster than GnuCOBOL** except on STRINGS, where they
   are level. MONEY went from slower than GnuCOBOL to 5.4× faster
   ([cobol2rust#45](https://github.com/cobolverse/cobol2rust/pull/45)).
-* **ferrobol's VM fell back**, most on SIEVE and STRINGS: 3.4× and 2.9× slower than
+* **ferrobol's VM fell back**, most on SIEVE and STRINGS: 3.6× and 3.0× slower than
   GnuCOBOL, from 1.7× and 1.8× on 2026-12-19.
-* **gcobol 16.2's programs are 2.3–8× slower than GnuCOBOL's** at `-O2`
+* **gcobol 16.2's programs are 2.3–8.4× slower than GnuCOBOL's** at `-O2`
   (4.7× on the geomean). gcobol 15.2 was 2.3× slower: built side by side in the
   same image, gcobol 16.2's ARITH, TXN and SORT took 2–3× as long.
 
-The two dates ran on different machines, so compare the ratios to GnuCOBOL,
+The dates ran on different machines, so compare the ratios to GnuCOBOL,
 not the seconds. Times of a few milliseconds are partly program start-up.
 
 ## The programs
@@ -78,7 +84,7 @@ All fixed-format COBOL, in the subset every compiler under test accepts today
 
 ## Telemetry from COBOL
 
-COBOL has no OpenTelemetry SDK, and two of the five compilers have no `CALL`
+COBOL has no OpenTelemetry SDK, and two of the six compilers have no `CALL`
 to C, so the programs speak a three-word line protocol that every compiler
 can produce with `DISPLAY`:
 
@@ -133,7 +139,7 @@ python3 -m cobench report                         # the table again
 python3 tools/build_site.py && python3 -m http.server -d site-build
 ```
 
-* `fetch` clones cobol2rust, ferrobol and ourobol at the commits pinned in
+* `fetch` clones cobol2rust, ferrobol, ourobol and cobasm at the commits pinned in
   `compilers.json`, builds ferrobol, and bootstraps ourobol with gcobol. `COBENCH_SRC_FERROBOL=/path` (and
   `_COBOL2RUST`) use a local checkout instead.
 * `run --reps N --warmup N --programs a,b --compilers x,y`.

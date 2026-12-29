@@ -75,5 +75,18 @@
       ["mv", "{work}/{program}.exe", "{exe}"]
     ],
     "run": ["{exe}"]
+  },
+  "cobasm": {
+    "label": "cobasm",
+    "kind": "x86-64 assembly, no libc",
+    "url": "https://github.com/cobolverse/cobasm",
+    "note": "Writes x86-64 assembly for as and ld: a static program without a C library or a runtime.",
+    "source": {
+      "repo": "https://github.com/cobolverse/cobasm",
+      "ref": "5575d879d9de3ef287c79263164e76335c2aabd6"
+    },
+    "version": ["python3", "{root}/cobasm.py", "--version"],
+    "build": [["python3", "{root}/cobasm.py", "{src}", "-o", "{exe}"]],
+    "run": ["{exe}"]
   }
 }
