@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       gnucobol3 gcobol-16 gcc g++ make curl \
-      python3 git ca-certificates time \
+      python3 git ca-certificates time nodejs \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf "$(command -v gcobol-16)" /usr/local/bin/gcobol
 
