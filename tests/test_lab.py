@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import tempfile
 import unittest
 from pathlib import Path
@@ -123,6 +124,30 @@ class HttpTests(unittest.TestCase):
         d["errors"]["read"] = 0
         d["status"]["4xx"] = 0
         self.assertFalse(http_profile.valid_load(d))
+
+    def test_port_preflight_rejects_live_listener_but_accepts_time_wait(self):
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            with self.assertRaisesRegex(RuntimeError, f"port {port} is not available"):
+                http_profile.check_port_available(port)
+            # The server initiates a graceful close, leaving its local port
+            # in TIME_WAIT. All application sockets are closed before retry.
+            with socket.create_connection(("127.0.0.1", port), timeout=2) as client:
+                conn, _ = listener.accept()
+                with conn:
+                    conn.settimeout(2)
+                    conn.shutdown(socket.SHUT_WR)
+                    self.assertEqual(client.recv(1), b"")
+                    client.shutdown(socket.SHUT_WR)
+                    self.assertEqual(conn.recv(1), b"")
+        # Reproduce the original false rejection, then prove the new check works.
+        with socket.socket() as old:
+            with self.assertRaises(OSError):
+                old.bind(("0.0.0.0", port))
+        http_profile.check_port_available(port)
 
     def test_http_flags_do_not_mutate_batch(self):
         spec = runner.load_compilers()["gnucobol"]

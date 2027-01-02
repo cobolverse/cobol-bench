@@ -39,14 +39,25 @@ def valid_load(data):
             and data["elapsed_sec"] > 0 and not any(data["errors"].values()))
 
 
+def check_port_available(port=8080):
+    """Permit closed connections in TIME_WAIT, never an existing listener.
+
+    The benchmark server uses SO_REUSEADDR, so the preflight must use it
+    too. Do not set SO_REUSEPORT: that could admit a second live listener.
+    The benchmark must still run in an isolated network namespace.
+    """
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(("0.0.0.0", port))
+        except OSError as exc:
+            raise RuntimeError(f"port {port} is not available") from exc
+
+
 @contextlib.contextmanager
 def server(cmd, env, cwd, cpus):
     # Never accidentally benchmark a pre-existing listener. Server owns only its new process group.
-    with socket.socket() as sock:
-        try:
-            sock.bind(("0.0.0.0", 8080))
-        except OSError as exc:
-            raise RuntimeError("port 8080 is not available") from exc
+    check_port_available()
     with tempfile.TemporaryFile() as log:
         p = subprocess.Popen(["taskset", "-c", cpus, *cmd], cwd=cwd, env=env,
                              start_new_session=True, stdout=log, stderr=log)
