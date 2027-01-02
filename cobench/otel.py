@@ -237,6 +237,29 @@ class Telemetry:
                             "spans": [s.to_otlp() for s in self.finished]}],
         }]}
 
+    def trace_batches(self, limit=128, projection=False):
+        """Preserve every trace/span/parent ID across request boundaries.
+
+        The explicit cobcollect mode transmits its documented private trace
+        projection only; the complete local OTLP files remain authoritative.
+        """
+        if not 1 <= limit <= 128:
+            raise ValueError("trace batch limit must be 1..128")
+        source = self.traces_request()["resourceSpans"][0]
+        resource = source["resource"]
+        spans = source["scopeSpans"][0]["spans"]
+        scope = source["scopeSpans"][0]["scope"]
+        if projection:
+            resource = {"attributes": [a for a in resource["attributes"]
+                                       if a["key"] == "service.name"]}
+            fields = {"traceId", "spanId", "parentSpanId", "name", "kind",
+                      "startTimeUnixNano", "endTimeUnixNano", "status"}
+            spans = [{k: ({"code": v["code"]} if k == "status" else v)
+                      for k, v in s.items() if k in fields} for s in spans]
+        return [{"resourceSpans": [{"resource": resource,
+                 "scopeSpans": [{"scope": scope, "spans": spans[i:i + limit]}]}]}
+                for i in range(0, len(spans), limit)]
+
     def metrics_request(self):
         end = now_ns()
         return {"resourceMetrics": [{
@@ -261,7 +284,7 @@ class Telemetry:
     def export_http(self, log=print):
         """POST to the configured OTLP/HTTP endpoint, if any.
 
-        Returns a list of (signal, url, outcome) for the report."""
+        Returns a list of (signal, batch number, outcome) for the report."""
         base = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").rstrip("/")
         targets = {
             "traces": os.environ.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")
@@ -274,22 +297,49 @@ class Telemetry:
             if "=" in pair:
                 k, v = pair.split("=", 1)
                 headers[k.strip()] = urllib.parse.unquote(v.strip())
-        bodies = {"traces": self.traces_request,
-                  "metrics": self.metrics_request}
+        mode = os.environ.get("COBENCH_OTEL_MODE", "otlp")
+        if mode not in ("otlp", "cobcollect"):
+            raise ValueError("COBENCH_OTEL_MODE must be otlp or cobcollect")
         results = []
         for signal, url in targets.items():
             if not url:
                 continue
-            data = json.dumps(bodies[signal]()).encode()
-            req = urllib.request.Request(url, data=data, headers=headers,
-                                         method="POST")
-            try:
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    outcome = f"HTTP {r.status}"
-            except urllib.error.HTTPError as e:
-                outcome = f"HTTP {e.code} {e.reason}"
-            except OSError as e:
-                outcome = f"failed: {e}"
-            log(f"otel: {signal} -> {url}: {outcome}")
-            results.append((signal, url, outcome))
+            if mode == "cobcollect" and signal == "metrics":
+                log("otel: metrics retained locally; Cobcollect is trace-only")
+                continue
+            bodies = (self.trace_batches(projection=True)
+                      if mode == "cobcollect" else
+                      [self.traces_request() if signal == "traces" else self.metrics_request()])
+            for idx, body in enumerate(bodies, 1):
+                data = json.dumps(body, separators=(",", ":")).encode()
+                if mode == "cobcollect" and len(data) > 1048576:
+                    outcome = "failed: projected batch exceeds receiver limit"
+                else:
+                    req = urllib.request.Request(url, data=data, headers=headers,
+                                                 method="POST")
+                    try:
+                        with urllib.request.urlopen(req, timeout=30) as r:
+                            reply = r.read(65537)
+                            if len(reply) > 65536:
+                                outcome = "failed: oversized response"
+                            elif mode == "cobcollect":
+                                response = json.loads(reply)
+                                if not isinstance(response, dict):
+                                    raise ValueError("invalid collector acknowledgement")
+                                partial = response.get("partialSuccess", {})
+                                if not isinstance(partial, dict):
+                                    raise ValueError("invalid partialSuccess")
+                                rejected = int(partial.get("rejectedSpans", 0))
+                                if rejected < 0 or rejected > len(body["resourceSpans"][0]["scopeSpans"][0]["spans"]):
+                                    raise ValueError("invalid rejectedSpans")
+                                outcome = (f"partial: {rejected} rejected" if rejected or partial.get("errorMessage")
+                                           else f"HTTP {r.status}")
+                            else:
+                                outcome = f"HTTP {r.status}"
+                    except urllib.error.HTTPError as e:
+                        outcome = f"HTTP {e.code}"
+                    except (OSError, ValueError) as e:
+                        outcome = f"failed: {type(e).__name__}"
+                log(f"otel: {signal} batch {idx}/{len(bodies)}: {outcome}")
+                results.append((signal, idx, outcome))
         return results

@@ -38,6 +38,8 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
           git fetch --depth 1 origin "${GITHUB_SHA}"
           git checkout --detach FETCH_HEAD
+      - name: Laboratory unit tests
+        run: python3 -m unittest discover -s tests -v
       - name: Build the toolchain image
         run: docker build -t cobol-bench-tools docker
       - name: Fetch compilers and run the suite
@@ -46,6 +48,11 @@ jobs:
             -e COBENCH_RUNNER="GitHub Actions ubuntu-latest" \
             cobol-bench-tools sh -c \
             'python3 -m cobench fetch && python3 -m cobench run --reps "${{ inputs.reps || 3 }}" --out ci-results'
+      - name: Same-source HTCPCP validation smoke
+        run: |
+          docker run --rm -v "$PWD":/bench -w /bench cobol-bench-tools \
+            python3 -m cobench http --compilers cobasm,cobgl --validate-only \
+            --out ci-results/http-validation.json
       - name: Check the expected outputs
         run: |
           python3 tools/check_money.py

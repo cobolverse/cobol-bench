@@ -153,6 +153,112 @@ steps and a run command, with `{src}`, `{exe}`, `{work}`, `{program}` and
 `{root}` placeholders. A second back end of a compiler that is already there
 `"shares"` its checkout.
 
+## Compiler performance laboratory
+
+The original batch table is still the default. The laboratory adds three
+explicit tools; it does not overwrite the published result snapshot.
+
+### Hardware counters and repeatable comparisons
+
+```sh
+python3 -m cobench fetch --compilers cobasm,cobgl,cobolpp
+python3 -m cobench run --compilers cobasm,cobgl,cobolpp --perf --out build/lab
+python3 -m cobench compare --compiler cobasm \
+  --baseline 5575d879d9de3ef287c79263164e76335c2aabd6 \
+  --candidate 8f9ebaa644c97d4f59e12084edb18f2afe736d16 \
+  --programs arith,txn --reps 7 --seed 2026 --out build/paired.json
+```
+
+The batch runner checks **every** warmup and measured run. `--perf` runs a
+separate, correctness-checked pass using Linux perf stat: cycles, instructions,
+branches, branch misses, cache references/misses, context switches and CPU
+migrations. Unavailable or unsupported counters are absent/null, never zero;
+these profiled times are not the clean measurements. Install a kernel-matched
+perf tool on a dedicated Linux host. Never elevate a shared runner's privileges
+just to obtain counters. Very short tests are dominated by process startup
+and stdout phase markers; use longer workloads for reliable speed comparisons.
+
+The compare command fetches two full immutable git revisions into separate
+temporary trees, builds both from the same source, randomizes the order within
+each warmup and measured pair, and reports raw samples plus the median paired
+baseline/candidate wall-time ratio. No incorrect sample contributes speed.
+`--max-regression 5` optionally fails on a median wall-time increase over 5%;
+only use a speed gate on quiet dedicated hardware. CI remains correctness-only.
+For the optional guards below, use reviewed local tool checkouts and executable
+paths. The JSON says which guards ran; absent guards are **not** passes.
+
+```sh
+python3 -m cobench compare --compiler cobasm \
+  --baseline 5575d879d9de3ef287c79263164e76335c2aabd6 \
+  --candidate 8f9ebaa644c97d4f59e12084edb18f2afe736d16 \
+  --conformance ../cobol-conformance \
+  --crustsmith ../crustsmith/target/release/crustsmith --fuzz-seeds 20
+```
+
+Conformance rejects lost passing probes; the existing conformance ferrobol
+adapter tests its VM, not native code. Crustsmith uses its compiler-specific
+compat generator, builds each seed through GnuCOBOL and both revisions, and
+rejects newly wrong outputs or an entirely unverified set. Known baseline
+misses stay visible. These guards support cobasm, cobol2rust, ferrobol and
+ourobol; cobgl/cobolpp lack corresponding upstream profiles today and a
+requested unsupported guard fails explicitly rather than pretending to pass.
+Cobgl's contest-pinned C target rejects DISPLAY numeric storage in several
+batch probes; record unsupported builds rather than rewriting their source.
+
+### Common HTTP workload
+
+```sh
+# Fetch the selected compilers first; run on an isolated Linux network namespace
+# with port 8080 free. No public port forwarding.
+python3 -m cobench http --compilers cobasm,cobgl --validate-only
+python3 -m cobench http --compilers cobasm,cobgl --connections 256 \
+  --threads 1 --server-cores 1 --duration 5 --reps 5 --out build/http.json
+```
+
+This checks out the pinned HttpArena commit
+`04cf9b090f6e607ea2223d8c4aa1720701488d67` and compiles the same
+`frameworks/pot-cobol2rust/pot.cbl` unchanged for each backend, using its
+pinned HTCPCP validator and templates. Each server has a new process group
+and a disjoint set of CPUs from the load generator. The validator runs before
+each load trial. Counts only correctly mixed 2xx/4xx results with no 5xx,
+other statuses or load errors; records raw gcannon JSON, RPS and p99. Install
+gcannon v0.17 or compatible (with JSON output) separately; `--validate-only`
+does not need it. A compiler not able to build the shared source is reported
+as such. The machine backend of cobol2rust requires a compatible cobfront
+on PATH or COBOL2RUST_COBFRONT; install it separately as documented by that
+compiler. Local measurements are **not** the official contest results.
+
+### Telemetry integration
+
+The full local `latest.json` and OTLP trace/metrics files remain authoritative.
+To use the current trace-only [Cobcollect](https://github.com/cobolverse/cobcollect)
+receiver linked to [Cobserve](https://github.com/cobolverse/cobserve), configure
+its private queue, bearer token and static allowlist for service `cobench`,
+scope `cobench` and the suite/program phase names; then use:
+
+```sh
+export COBENCH_OTEL_MODE=cobcollect
+export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:4318/v1/traces
+# set OTEL_EXPORTER_OTLP_HEADERS securely with the receiver's Bearer token
+python3 -m cobench run --out build/lab
+```
+
+Set the environment variables in your shell before running. This explicit
+mode splits traces into at most 128 spans per request, keeps the original
+trace and parent IDs, and sends only the receiver's supported trace projection.
+It retains **all** attributes and metrics in the local files, not the
+collector's filtered store, and records per-batch outcomes including
+partial acceptance. Normal OTLP mode remains unchanged. A 1,128-span trace
+needs nine batches; use the store's paginated API for the full trace rather
+than its 1,000-span UI limit. Adding a reviewed typed performance-attribute
+allowlist and a metrics receiver to Cobcollect/Cobserve is a separate
+contract change; no arbitrary trace attributes or proprietary data are
+sent to their existing trace-only interface.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
 ## Correctness first
 
 A fast wrong answer is not a result. Each program's output is compared with

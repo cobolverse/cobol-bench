@@ -23,6 +23,7 @@ import pty
 import re
 import select
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
@@ -106,6 +107,11 @@ def probe(name, spec):
         first = (out.stdout or out.stderr).strip().splitlines()
         info["version"] = first[0] if first else ""
         info["available"] = out.returncode == 0
+        if (root / ".git").exists():
+            rev = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                 capture_output=True, text=True, timeout=15)
+            if rev.returncode == 0:
+                info["revision"] = rev.stdout.strip()
         if out.returncode:
             info["error"] = (out.stderr or out.stdout).strip()[-500:]
     except (OSError, subprocess.TimeoutExpired) as e:
@@ -195,7 +201,7 @@ def run_once(cmd, cwd, env, timeout):
     try:
         p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                              stdout=slave, stderr=subprocess.PIPE,
-                             close_fds=True)
+                             close_fds=True, start_new_session=True)
     except OSError as e:
         os.close(master)
         os.close(slave)
@@ -208,7 +214,10 @@ def run_once(cmd, cwd, env, timeout):
     while fds:
         left = deadline - time.monotonic()
         if left <= 0:
-            p.kill()
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             timed_out = True
             break
         ready, _, _ = select.select(fds, [], [], min(left, 1.0))
@@ -360,9 +369,14 @@ def run_suite(args):
                 t0 = time.perf_counter()
                 for step in spec.get("build", []):
                     cmd = expand(step, **kw)
-                    r = subprocess.run(cmd, cwd=work, env=env,
-                                       capture_output=True, text=True,
-                                       timeout=args.timeout)
+                    try:
+                        r = subprocess.run(cmd, cwd=work, env=env,
+                                           capture_output=True, text=True,
+                                           timeout=args.timeout)
+                    except (OSError, subprocess.TimeoutExpired) as exc:
+                        build.update(ok=False, step=" ".join(cmd), error=str(exc))
+                        sp.fail("build could not complete")
+                        break
                     if r.returncode:
                         build.update(ok=False, step=" ".join(cmd),
                                      error=_clean_err(r.stderr or r.stdout))
@@ -418,12 +432,18 @@ def run_suite(args):
                     res.update(verdict=bad, error=r["stderr"][-1000:],
                                exit=r["exit"])
                     break
-                if rep == 0 and expected is not None:
-                    v, diff = verdict(output, expected)
+                if expected is not None:
+                    current, current_diff = verdict(output, expected)
+                    if current == "wrong" or v == "unchecked" or (v == "exact" and current == "equivalent"):
+                        v, diff = current, current_diff
+                if v == "wrong":
+                    res.update(verdict="wrong", diff=diff)
                 rspan.set(**{"cobench.verdict": v})
                 if v == "wrong":
                     rspan.fail("output differs from expected")
                 rspan.finish(r["end"])
+                if v == "wrong":
+                    break
                 if warm:
                     continue
                 runs.append({"wall": r["wall"], "user": r["user"],
@@ -442,12 +462,24 @@ def run_suite(args):
                     res["diff"] = diff
             if runs:
                 res["runs"] = len(runs)
+                res["samples"] = runs
                 res["wall"] = summarize([x["wall"] for x in runs])
                 res["cpu"] = summarize([x["user"] + x["sys"] for x in runs])
                 res["maxrss_kb"] = max(x["maxrss_kb"] for x in runs)
                 names = runs[0]["phases"].keys()
                 res["phases"] = {n: statistics.median(
                     x["phases"].get(n, 0.0) for x in runs) for n in names}
+            if getattr(args, "perf", False) and res["verdict"] in ("exact", "equivalent"):
+                from .perf import measure
+                counters = measure(cmd, work, env, args.timeout, run_once)
+                if counters["status"] == "ok":
+                    perf_output, _, _ = split_output(counters.pop("lines"))
+                    if verdict(perf_output, expected)[0] == "wrong":
+                        counters = {"status": "invalid", "reason": "profiled output differs"}
+                res["perf"] = counters
+                if counters["status"] == "ok":
+                    with bspan.child("cobench.perf", **pattrs) as ps:
+                        ps.set(**{"cobench.perf." + key: value for key, value in counters["counters"].items() if value is not None})
             bspan.set(**{"cobench.verdict": res["verdict"]})
             if res["verdict"] not in ("exact", "equivalent", "unchecked"):
                 bspan.fail(res["verdict"])
@@ -475,7 +507,10 @@ def run_suite(args):
     paths = tel.write_files(out_dir / "otel")
     log(f"wrote {out_dir / 'latest.json'}, {paths['traces']}, "
         f"{paths['metrics']} (trace {tel.trace_id})")
-    tel.export_http(log=log)
+    outcomes = tel.export_http(log=log)
+    report["otel"]["export"] = [{"signal": signal, "batch": batch, "outcome": outcome}
+                                for signal, batch, outcome in outcomes]
+    (out_dir / "latest.json").write_text(json.dumps(report, indent=1) + "\n")
     return report
 
 

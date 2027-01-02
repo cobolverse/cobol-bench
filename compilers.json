@@ -88,5 +88,90 @@
     "version": ["python3", "{root}/cobasm.py", "--version"],
     "build": [["python3", "{root}/cobasm.py", "{src}", "-o", "{exe}"]],
     "run": ["{exe}"]
+  },
+  "cobgl": {
+    "label": "cobgl (C)",
+    "kind": "COBOL -> C -> gcc",
+    "url": "https://github.com/cobolverse/cobgl",
+    "source": {
+      "repo": "https://github.com/cobolverse/cobgl",
+      "ref": "22dcf88135a5f94eafb8b2ee8315a4867a33b90b"
+    },
+    "version": [
+      "git",
+      "-C",
+      "{root}",
+      "describe",
+      "--always",
+      "--tags"
+    ],
+    "build": [
+      [
+        "node",
+        "{root}/bin/cobgl.mjs",
+        "-t",
+        "c",
+        "{src}",
+        "-o",
+        "{work}/prog.c"
+      ],
+      [
+        "cc",
+        "-O3",
+        "-march=x86-64-v3",
+        "-o",
+        "{exe}",
+        "{work}/prog.c"
+      ]
+    ],
+    "run": [
+      "{exe}"
+    ]
+  },
+  "cobolpp": {
+    "label": "COBOL++",
+    "kind": "COBOL -> COBOL -> GnuCOBOL",
+    "url": "https://github.com/cobolverse/cobolpp",
+    "source": {
+      "repo": "https://github.com/cobolverse/cobolpp",
+      "ref": "7170b43a4bfa950c2fad1cf8b719501d0bdc1cec",
+      "setup": [
+        [
+          "cargo",
+          "build",
+          "--release",
+          "--locked",
+          "--quiet"
+        ]
+      ]
+    },
+    "version": [
+      "git",
+      "-C",
+      "{root}",
+      "describe",
+      "--always",
+      "--tags"
+    ],
+    "build": [
+      [
+        "{root}/target/release/cobolpp",
+        "{src}",
+        "-o",
+        "{work}/prog.cob"
+      ],
+      [
+        "cobc",
+        "-x",
+        "-O2",
+        "-fstatic-call",
+        "-o",
+        "{exe}",
+        "{work}/prog.cob"
+      ]
+    ],
+    "run": [
+      "{exe}"
+    ]
   }
 }
